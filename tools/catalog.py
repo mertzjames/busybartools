@@ -275,7 +275,7 @@ def main() -> None:
     ap.add_argument("app", help="folder under apps/")
     ap.add_argument("--sha", help="commit to publish (default: origin/main)")
     ap.add_argument("--worktree", action="store_true", help="check uncommitted files instead; prints no manifest")
-    ap.add_argument("--category", default="art", help="catalog category, fixed by the first published version")
+    ap.add_argument("--category", default="clocks", help="catalog category, fixed by the first published version")
     ap.add_argument("--build", action="store_true", help="also build app/ alone, as the catalog does (needs npm)")
     ap.add_argument("--out", help="write manifest.yml here instead of stdout")
     args = ap.parse_args()
