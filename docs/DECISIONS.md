@@ -267,3 +267,25 @@ the default, so a show never fails to start because of settings.
 - Pointing `subdir` at `apps/<app>` so the README could be the description. Rejected: the build needs
   `package.json` at the `subdir` root, and the READMEs are written for developers (with tables and code, which the
   catalog's Markdown subset rejects).
+
+---
+
+## R14 — Apps may use internet services, and must say what they send
+*2026-11-30*
+
+**Decision:** An app may fetch data from the internet (Weather Clock, the first, calls Open-Meteo). Such an app
+must:
+- say in its README and `app/CATALOG.md` what it sends, to whom and how often, and credit the data source as its
+  license asks;
+- send as little as it needs (Weather Clock rounds coordinates to about 1 km) and use no service that needs a
+  personal key in the app;
+- make one request at a time, back off after a failure, and cache the last good answer (in `localStorage`, with
+  every access in try/catch);
+- keep working without the network. The clock and anything else that doesn't depend on the data still runs.
+
+**Why:** These apps run on a shared screen in someone's home or office, and the catalog shows their description
+before install. Apps share CPU with the bar's web server, and a TLS request takes 1–2 s on the bar.
+
+**Alternatives:** Keeping every app offline. Rejected: a live-data clock was asked for. BUSY's own signed services
+(`apps-api.busy.app`, used by the official Weather app) are another option, but they aren't documented for
+third-party apps (Weather Clock D1).
