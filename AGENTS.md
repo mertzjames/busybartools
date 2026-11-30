@@ -105,6 +105,9 @@ Never write any of these into files, docs, test fixtures, commit messages or PR 
   `fetch` exists. Quit by clearing every timer and unbinding. Call `setTimeout(unbind, 0)`, never `unbind()` inside
   its own handler.
 - Use `short` for button taps, not `press`. The encoder sends `delta` ±1.
+- Its parser rejects an arrow with one bare parameter as a property value inside a parenthesized object literal:
+  `({ text: t => … })`. The minifier drops the parentheses you write, so use `text: function (t) { … }` there
+  (docs/DECISIONS.md R13). With `jerry` installed, `tools/check.sh` catches it.
 
 **Every `.ts` file under `app/src/` becomes its own script entry.** `main.js` then begins with an ES `import` and the
 firmware can't run it. Put helpers and generated data in `app/shared/` and import them as `@shared/...`. After
