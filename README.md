@@ -32,6 +32,7 @@ Custom apps, animations and developer tools for the [BUSY Bar](https://busy.app)
 | [Labor Day](apps/labor-day/) | A tribute to workers that opens into the end of summer: a crane topping out, a parade of trades, the harvest, a cookout and a beach sunset | [Latest release](https://github.com/mertzjames/busybartools/releases?q=labor-day) |
 | [Halloween](apps/halloween/) | Spooky-fun and family-friendly: carved pumpkins, a haunted house in a lightning storm, trick-or-treaters, bats, a witch, a black cat and dancing skeletons | [Latest release](https://github.com/mertzjames/busybartools/releases?q=halloween) |
 | [Veterans Day](apps/veterans-day/) | A tribute: flags on Main Street, a parade, the armed services, a salute, poppies and a thank-you, with a quiet card at 11:00 on Nov 11 | [Latest release](https://github.com/mertzjames/busybartools/releases?q=veterans-day) |
+| [Weather Clock](apps/weather-clock/) | A clock face with the weather outside: the time and date rotate with the current conditions, feels like, humidity, wind, high/low, rain chance, sunrise/sunset, UV and a 5-day forecast, beside or behind an animated weather scene that follows each sunrise and sunset (US or metric units) | [Latest release](https://github.com/mertzjames/busybartools/releases?q=weather-clock) |
 
 More apps and tools will be added over time. Want to build one? See [Adding a new app](docs/DEVELOPMENT.md#adding-a-new-app).
 

@@ -1,0 +1,49 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "layout": {
+      "type": "enum",
+      "label": "Layout",
+      "description": "A weather window beside the text, or the weather across the whole screen behind it.",
+      "default": "window",
+      "options": [
+        { "value": "window", "label": "Weather window" },
+        { "value": "full", "label": "Full screen" }
+      ]
+    },
+    "units": {
+      "type": "enum",
+      "label": "Units",
+      "description": "US: °F and mph. Metric: °C and km/h.",
+      "default": "us",
+      "options": [
+        { "value": "us", "label": "US (°F, mph)" },
+        { "value": "metric", "label": "Metric (°C, km/h)" }
+      ]
+    },
+    "clock": {
+      "type": "enum",
+      "label": "Clock",
+      "default": "12h",
+      "options": [
+        { "value": "12h", "label": "12-hour" },
+        { "value": "24h", "label": "24-hour" }
+      ]
+    },
+    "location": {
+      "type": "geolocation",
+      "label": "Location",
+      "description": "Where to get the weather for. If the bar can't tell where it is, pick a city here in the bar's web interface.",
+      "default": { "mode": "auto", "name": "Bar location" }
+    },
+    "show_feels": { "type": "boolean", "label": "Feels like", "default": true },
+    "show_humidity": { "type": "boolean", "label": "Humidity", "default": true },
+    "show_wind": { "type": "boolean", "label": "Wind", "default": true },
+    "show_highlow": { "type": "boolean", "label": "Today's high/low", "default": true },
+    "show_precip": { "type": "boolean", "label": "Chance of precipitation", "default": true },
+    "show_sun": { "type": "boolean", "label": "Sunrise/sunset", "description": "The next sunrise or sunset, and each one as it happens.", "default": true },
+    "show_uv": { "type": "boolean", "label": "UV index", "default": true },
+    "show_forecast": { "type": "boolean", "label": "5-day forecast", "default": true }
+  }
+}

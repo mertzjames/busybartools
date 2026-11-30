@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "io.github.mertzjames.wxclock",
+  "name": "Weather Clock",
+  "version": "1.0.0",
+  "api_version": "27.12.0",
+  "description": "The time, date and local weather in rotation beside a live weather scene",
+  "author": "busybartools contributors"
+}
