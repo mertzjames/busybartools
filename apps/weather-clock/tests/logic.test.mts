@@ -232,10 +232,13 @@ test("rotation: time between pairs, forecast last, at least MIN_CYCLE_MS", () =>
   assert.ok(bare.reduce((a, x) => a + slideMs(x, MS), 0) >= MIN_CYCLE_MS);
   // stale reading: the same
   assert.deepEqual(slides(W, s, AT, NOW + STALE_MS, MS), bare);
-  // no location: a setup page
-  const nl = slides(W, settingsFrom(SETTINGS_DEFAULTS), AT, NOW, MS);
+  // no location and no reading: a setup page
+  const nl = slides(null, settingsFrom(SETTINGS_DEFAULTS), AT, NOW, MS);
   assert.ok(texts(nl).includes("NO LOCATION|SETUP"));
   assert.ok(!texts(nl).some((x) => x.startsWith("RAIN")));
+  // the demo's reading shows its pages even without a location (found on the bar)
+  const demo = texts(slides(demoWeather(8, AT, NOW), settingsFrom(SETTINGS_DEFAULTS), AT, NOW, MS));
+  assert.ok(demo.includes("RAIN|54°F") && !demo.includes("NO LOCATION|SETUP"));
 });
 
 test("demo: every scene, plausible readings", () => {

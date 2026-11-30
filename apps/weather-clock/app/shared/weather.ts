@@ -421,17 +421,19 @@ export function slideMs(sl: Slide, ms: SlideTiming): number {
 
 /**
  * The whole cycle: the time, then the date and info pages in pairs with the time between them, then the
- * forecast block. Without a location, a "NO LOCATION / SETUP" page; without fresh data, just the time and date.
+ * forecast block. Without fresh data, just the time and date, plus a "NO LOCATION / SETUP" page if there's no
+ * location to fetch for.
  */
 export function slides(w: Weather | null, s: Settings, t: LocalTime, now: number, ms: SlideTiming): Slide[] {
   const rest: Slide[] = [{ kind: "date" }];
   let forecast: Slide[] = [];
-  if (!s.location) {
-    rest.push(info("NO LOCATION", "SETUP"));
-  } else if (isFresh(w, now)) {
+  if (isFresh(w, now)) {
+    // a reading (live, which needs a location, or the demo's, which doesn't)
     const got = infoSlides(w, s, t);
     for (const p of got.pages) rest.push(p);
     forecast = got.forecast;
+  } else if (!s.location) {
+    rest.push(info("NO LOCATION", "SETUP"));
   }
   const once: Slide[] = [];
   for (let i = 0; i < rest.length; i += 2) {
