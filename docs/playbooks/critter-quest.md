@@ -143,8 +143,11 @@ correlate, but deliberately not always: a common housefly is hard to catch, and 
 | Elusive | gold | ~12 | 4.5% | often time-of-day gated |
 | Legendary | white shimmer | ~4 | 0.5% | condition-gated (e.g. night + 50 species caught) |
 
-**Rare morphs.** Any creature has a 1-in-256 chance to appear as a real colour morph: albino, leucistic or
-melanistic. Each morph is a separately tracked journal stamp, with its own palette baked into its sprite.
+**Shiny morphs (super rare).** Any creature can appear as a *shiny*: a real colour morph (albino, leucistic,
+melanistic, erythristic or xanthic for animals, variegated for plants) that shimmers with a sparkle effect. The
+odds are **1 in 4,096 encounters**, independent of tier. At the normal encounter rate on a bar running 16 hours a
+day, that's about one shiny a month, so a shiny Legendary is a once-in-a-lifetime event. Each shiny is a separate
+journal stamp, and its palette is baked into its own sprite. The shiny roll can't be pitied or lured.
 
 **Pity timer.** Guarantee a Rare or better if 15 encounters pass without one.
 
@@ -171,7 +174,19 @@ difficulty. That keeps the game fair on a physical button.
   appears on screen.
 - **Active:** diurnal, nocturnal, crepuscular (dawn and dusk) or any. This is driven by `device.TimeGet()` and
   `sun.ts`. Bats, owls, fireflies and kinkajous appear only at night.
-- **Fact:** one short line shown in the journal, about 60 ASCII characters.
+- **Field notes (real information):** every creature carries a verified fact sheet:
+  - scientific name;
+  - typical size;
+  - diet;
+  - range;
+  - IUCN conservation status;
+  - two or three short facts;
+  - the source each fact came from (for example the IUCN Red List, museum or university species pages).
+
+  The front display shows one fact line at a time, scrolling, in the journal and after a catch. The 160×80 back
+  display can show the whole sheet. The roster validator refuses an entry without a source for each fact, and facts
+  are reviewed alongside the art before each biome ships. The slice's one-line facts are placeholders until their
+  sources are added.
 
 ---
 
@@ -321,7 +336,7 @@ That comes to well under 1 KB. A `version` field allows migrations when a biome 
 |---|---|---|
 | **0. Device spike** | A throwaway app on the dev bar that logs `start`/`ok` `press`→`release` timing, encoder event rate during a fast spin, press latency vs a known `.anim` start, negative `x` on elements, `localStorage` size limit, and `.snd` playback | Numbers recorded in DECISIONS.md; main button and timing windows chosen |
 | **1. Vertical slice** | 10 rainforest creatures (2 per tier), Net Swipe + Stealth Stalk, the ambient → journal loop, save | Playable on the bar; `tools/check.sh` green |
-| **2. Rainforest v1.0** | Full ~120 roster, 4 mechanics, time-of-day, morphs, pity, settings, journal | Contact-sheet art review; catalog files; version 1.0.0 |
+| **2. Rainforest v1.0** | Full ~120 roster with sourced field notes, 4 mechanics, time-of-day, shiny morphs, pity, settings, journal | Art and facts review; catalog files; version 1.0.0 |
 | **3. Polish** | Reel Tension, Firefly Mimic, field kit/bait, sound | |
 | **4+. Biome packs** | One biome per minor release (1.1, 1.2, …), reusing templates | A roster table review plus an art review per biome |
 
