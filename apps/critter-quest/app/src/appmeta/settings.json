@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "rate": {
+      "type": "enum",
+      "label": "Encounter rate",
+      "description": "How often creatures wander onto the bar.",
+      "default": "normal",
+      "options": [
+        { "value": "calm", "label": "Calm (8 to 20 min)" },
+        { "value": "normal", "label": "Normal (3 to 9 min)" },
+        { "value": "busy", "label": "Busy (1 to 3 min)" }
+      ]
+    }
+  }
+}

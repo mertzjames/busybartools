@@ -32,6 +32,7 @@ Custom apps, animations and developer tools for the [BUSY Bar](https://busy.app)
 | [Labor Day](apps/labor-day/) | A tribute to workers that opens into the end of summer: a crane topping out, a parade of trades, the harvest, a cookout and a beach sunset | [Latest release](https://github.com/mertzjames/busybartools/releases?q=labor-day) |
 | [Halloween](apps/halloween/) | Spooky-fun and family-friendly: carved pumpkins, a haunted house in a lightning storm, trick-or-treaters, bats, a witch, a black cat and dancing skeletons | [Latest release](https://github.com/mertzjames/busybartools/releases?q=halloween) |
 | [Veterans Day](apps/veterans-day/) | A tribute: flags on Main Street, a parade, the armed services, a salute, poppies and a thank-you, with a quiet card at 11:00 on Nov 11 | [Latest release](https://github.com/mertzjames/busybartools/releases?q=veterans-day) |
+| [Critter Quest](apps/critter-quest/) | Real rainforest creatures wander onto the bar; catch them with a timed net swipe or a stealthy encoder stalk, and fill your field journal | [Latest release](https://github.com/mertzjames/busybartools/releases?q=critter-quest) |
 
 More apps and tools will be added over time. Want to build one? See [Adding a new app](docs/DEVELOPMENT.md#adding-a-new-app).
 
