@@ -1,0 +1,298 @@
+<title>Critter Quest review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a review sheet for a small LED game
+   IDEA a naturalist's field guide whose specimen plates are lit LED panels
+   PICTURE the bar itself, drawn large as real LED dots, playing whatever is selected
+   COLOUR deep canopy green ground, leaf-pale ink, tier colours, gold for approve, coral for changes
+   TYPE Silkscreen (pixel) for names and headings + Instrument Sans for text
+   LAYOUT title and tally across the top, the big bar beneath; then creature plates in a grid, scenes, meters, rules */
+:root{color-scheme:dark;--bg:#0c1d14;--panel:#12291c;--edge:#24452f;--ink:#e9f2e2;--soft:#a9c2ad;--gold:#ffc83a;--coral:#ff7a5c;--led:#16161a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3,.px{font-family:Silkscreen,"Instrument Sans",monospace;font-weight:400;letter-spacing:0}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+h2{font-size:26px;margin:0 0 6px}
+h3{font-size:18px;margin:0}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.lede{color:var(--soft);max-width:62ch;margin-top:10px}
+.tally{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--edge);border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.chip b{font-size:20px;margin-right:6px}
+.bar{margin-top:22px;background:#050806;border-radius:14px;padding:clamp(8px,1.6vw,18px);border:1px solid var(--edge)}
+.bar canvas{display:block;width:100%}
+.caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);margin-top:10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card canvas{display:block;width:100%;border-radius:6px;background:#050806;cursor:pointer}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tier{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:#08130c;white-space:nowrap}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pips i{width:10px;height:10px;border-radius:50%;background:var(--edge)}
+.pips i.on{background:var(--gold)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+dt{color:var(--soft)}
+dd{margin:0}
+.fact{font-style:italic;color:var(--soft);font-size:15px}
+.sw{display:flex;gap:4px;flex-wrap:wrap}
+.sw i{width:16px;height:16px;border-radius:50%;border:1px solid #0006}
+.mech{border-left:3px solid var(--gold);padding-left:10px;font-size:14px;color:var(--soft)}
+.mech strong{color:var(--ink)}
+.rev{border-top:1px solid var(--edge);padding-top:12px;display:grid;gap:8px;margin-top:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btns button{font:600 14px "Instrument Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.btns button:hover{border-color:var(--soft)}
+.btns button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btns button.ok[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.btns button.no[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#250800}
+.saved{font-size:13px;color:var(--soft);margin-left:auto}
+textarea{font:15px/1.4 "Instrument Sans",sans-serif;width:100%;min-height:62px;resize:vertical;background:#0a1810;color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px 10px}
+.meters{display:grid;gap:12px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:90px minmax(0,1fr) max-content;gap:14px;align-items:center}
+.mrow canvas{width:100%;display:block;background:#050806;border-radius:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:18px}
+.note{background:#2a1d0c;border:1px solid #6b4a17;color:#ffe2a8;border-radius:8px;padding:10px 14px;font-size:14px;margin-top:14px}
+@media(max-width:600px){.top{grid-template-columns:1fr}.mrow{grid-template-columns:60px minmax(0,1fr)}.mrow .n{grid-column:2}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Critter Quest review</h1>
+      <p class="lede">The rainforest vertical slice: 10 creatures, 8 scenes, the Net Swipe meters and the rules behind them. Every panel is drawn as real LED dots from the exact frames the bar will play. Approve each item or mark it for changes with a note.</p>
+    </div>
+    <div class="tally" aria-live="polite">
+      <span class="chip"><b id="t-ok">0</b>approved</span>
+      <span class="chip"><b id="t-no">0</b>changes</span>
+      <span class="chip"><b id="t-todo">0</b>to review</span>
+    </div>
+  </div>
+  <div class="bar"><canvas id="hero" data-w="72" data-h="16"></canvas></div>
+  <div class="caption"><span id="hero-cap"></span><span>Tap any panel to show it here, at bar size.</span></div>
+  <p class="note" id="nodb" hidden>Feedback can't be saved in this view, so your choices stay in this browser only. Open the page from its claude.ai link to save them for Claude.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Creatures</h2>
+  <p class="lede">Each plate shows the creature where it appears after its rustle, on the day or night backdrop it is active in. Spawn odds are the chance that one encounter is this creature, before the pity rule.</p>
+  <div class="grid" id="creatures"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Scenes</h2>
+  <p class="lede">The ambient loop by day and by night, and the rustle each layer plays when a creature arrives. Creatures appear where their layer rustled. At night, two eyes glint in the rustling patch.</p>
+  <div class="grid" id="scenes"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Net Swipe meters</h2>
+  <p class="lede">One meter per difficulty, shown here with the middle zone placement (the game picks one of three at random). Press while the marker is inside the gold caps; within 3 pixels counts as a near miss.</p>
+  <div class="card" style="margin-top:18px"><div class="meters" id="meters"></div><div class="rev" data-key="meters" data-label="Net Swipe meters"></div></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Rules</h2>
+  <div class="rules" id="rules"></div>
+</div></div>
+
+<script>
+{
+const D = /*__REVIEW_DATA__*/null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pct = v => v >= 1 ? v.toFixed(1) + "%" : v.toFixed(2) + "%";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- frames: decode PNG sheets into RGBA arrays ----------
+const sheets = {};
+function loadSheet(key, b64, w, h, n) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h * n;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      const all = x.getImageData(0, 0, w, h * n).data, fr = [];
+      for (let i = 0; i < n; i++) fr.push(all.subarray(i * w * h * 4, (i + 1) * w * h * 4));
+      sheets[key] = fr; res();
+    };
+    img.src = "data:image/png;base64," + b64;
+  });
+}
+const sceneOf = name => D.scenes.find(s => s.name === name);
+
+// ---------- what each canvas plays ----------
+function creatureSource(c) {
+  const bg = c.active === "night" ? "night" : "day";
+  const p = D.patch[c.layer];
+  const x = Math.max(0, Math.min(72 - c.w, p[0] + Math.round((p[2] - c.w) / 2)));
+  const y = c.layer === "floor" ? 16 - c.h : c.layer === "canopy" ? 0 : Math.round((16 - c.h) / 2);
+  return { w: 72, h: 16, fps: 15, frames: sceneOf(bg).frames, key: "s:" + bg, sprite: "c:" + c.id, sx: x, sy: y, sw: c.w, sh: c.h,
+           label: c.name + " on the " + bg + " backdrop" };
+}
+const sceneSource = s => ({ w: 72, h: 16, fps: s.fps, frames: s.frames, key: "s:" + s.name, label: "Scene: " + s.name });
+const meterSource = m => ({ w: D.meterW, h: D.meterH, fps: m.fps, frames: m.frames, key: "m:" + m.d, label: "Net Swipe meter, difficulty " + m.d });
+
+function compose(src, f) {
+  const base = sheets[src.key][f % src.frames];
+  if (!src.sprite) return base;
+  const out = new Uint8ClampedArray(base), sp = sheets[src.sprite][0];
+  for (let y = 0; y < src.sh; y++) for (let x = 0; x < src.sw; x++) {
+    const i = (y * src.sw + x) * 4;
+    if (sp[i + 3] < 128) continue;
+    const o = ((src.sy + y) * 72 + src.sx + x) * 4;
+    out[o] = sp[i]; out[o + 1] = sp[i + 1]; out[o + 2] = sp[i + 2];
+  }
+  return out;
+}
+
+// ---------- LED drawing ----------
+const live = new Set();
+function drawLED(cv, px, w, h) {
+  const ctx = cv.getContext("2d"), cell = cv.width / w, r = cell * 0.42;
+  ctx.fillStyle = "#050806"; ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4; let R = px[i], G = px[i + 1], B = px[i + 2];
+    if (Math.max(R, G, B) < 18) { R = 22; G = 22; B = 26; }
+    ctx.fillStyle = "rgb(" + R + "," + G + "," + B + ")";
+    ctx.beginPath(); ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, r, 0, 6.2832); ctx.fill();
+  }
+}
+function attach(cv, src) {
+  cv._src = src; cv._last = -1;
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", src.label);
+  sizer.observe(cv); seen.observe(cv);
+}
+const sizer = new ResizeObserver(es => { for (const e of es) {
+  const cv = e.target, s = cv._src, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.width * s.h / s.w);
+  cv.style.height = (cv.clientWidth * s.h / s.w) + "px"; cv._last = -1;
+}});
+const seen = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? live.add(e.target) : live.delete(e.target); });
+function tick(t) {
+  for (const cv of live) {
+    const s = cv._src; if (!s || !cv.width) continue;
+    const f = reduce ? 0 : Math.floor(t * s.fps / 1000) % s.frames;
+    if (f === cv._last) continue;
+    cv._last = f; drawLED(cv, compose(s, f), s.w, s.h);
+  }
+  requestAnimationFrame(tick);
+}
+const hero = document.getElementById("hero");
+function show(src) { hero._src = src; hero._last = -1; hero.dispatchEvent(new Event("x")); document.getElementById("hero-cap").textContent = src.label; sizer.unobserve(hero); sizer.observe(hero); }
+
+// ---------- review controls ----------
+const state = {};          // key -> {status, note}
+const keys = [];
+function reviewBox(el) {
+  const key = el.dataset.key; keys.push(key);
+  el.innerHTML = '<div class="btns"><button class="ok" aria-pressed="false">Approve</button><button class="no" aria-pressed="false">Needs changes</button><span class="saved"></span></div>' +
+    '<textarea id="note-' + key + '" placeholder="Note for Claude (optional)" aria-label="Note on ' + esc(el.dataset.label) + '"></textarea>';
+  const [ok, no] = el.querySelectorAll("button"), ta = el.querySelector("textarea"), saved = el.querySelector(".saved");
+  el._paint = () => { const s = state[key] || {}; ok.setAttribute("aria-pressed", s.status === "approved"); no.setAttribute("aria-pressed", s.status === "changes"); if (document.activeElement !== ta) ta.value = s.note || ""; };
+  const commit = patch => { state[key] = { ...(state[key] || {}), ...patch }; el._paint(); tally(); save(key, saved); };
+  ok.onclick = () => commit({ status: state[key]?.status === "approved" ? null : "approved" });
+  no.onclick = () => commit({ status: state[key]?.status === "changes" ? null : "changes" });
+  let timer; ta.oninput = () => { clearTimeout(timer); saved.textContent = "editing"; timer = setTimeout(() => commit({ note: ta.value }), 900); };
+  ta.onblur = () => { if ((state[key]?.note || "") !== ta.value) { clearTimeout(timer); commit({ note: ta.value }); } };
+}
+function tally() {
+  let ok = 0, no = 0; for (const k of keys) { const s = state[k]?.status; if (s === "approved") ok++; else if (s === "changes") no++; }
+  document.getElementById("t-ok").textContent = ok; document.getElementById("t-no").textContent = no; document.getElementById("t-todo").textContent = keys.length - ok - no;
+}
+let db = null; const writing = {};
+async function save(key, saved) {
+  const s = state[key] || {}, doc = { status: s.status || null, note: s.note || "", updatedAt: new Date().toISOString() };
+  if (!db) { try { localStorage.setItem("cq-review", JSON.stringify(state)); } catch (e) {} saved.textContent = "kept in this browser"; return; }
+  if (writing[key]) { writing[key].again = true; return; }
+  writing[key] = {}; saved.textContent = "saving";
+  try { await db.collection("reviews").doc(key).set(doc); saved.textContent = "saved"; }
+  catch (e) { saved.textContent = "not saved (" + (e && e.code || "error") + ")"; }
+  const again = writing[key].again; delete writing[key]; if (again) save(key, saved);
+}
+const paintAll = () => document.querySelectorAll(".rev").forEach(el => el._paint && el._paint());
+
+// ---------- build the page ----------
+const tierColor = Object.fromEntries(D.tiers.map(t => [t.tier, t.color]));
+const diff = Object.fromEntries(D.difficulty.map(d => [d.d, d]));
+document.getElementById("creatures").innerHTML = D.creatures.map(c => {
+  const d = diff[c.difficulty], m = D.mechanics[c.mechanic], photo = D.photoTiers.includes(c.rarity);
+  const tune = c.mechanic === "net"
+    ? "zone " + d.zone + " px, sweep " + (d.sweepMs / 1000).toFixed(2) + " s"
+    : d.stalk.steps + " clicks, looks away " + (d.stalk.away[0] / 1000) + " to " + (d.stalk.away[1] / 1000) + " s, '?' warns " + d.stalk.warn + " ms ahead";
+  return '<article class="card"><canvas data-c="' + esc(c.id) + '"></canvas>' +
+    '<div class="head"><h3>' + esc(c.name) + '</h3><span class="tier" style="background:' + tierColor[c.rarity] + '">' + cap(c.rarity) + '</span></div>' +
+    '<dl><dt>Difficulty</dt><dd><span class="pips">' + [1,2,3,4,5].map(i => '<i class="' + (i <= c.difficulty ? "on" : "") + '"></i>').join("") + '</span> ' + c.difficulty + ' of 5</dd>' +
+    '<dt>Group</dt><dd>' + cap(c.category) + ', ' + c.layer + ', active ' + (c.active === "any" ? "day and night" : "by " + c.active) + '</dd>' +
+    '<dt>Realm</dt><dd>' + ({ amazon: "Amazon", seasia: "Southeast Asia", congo: "Congo" }[c.realm] || esc(c.realm)) + '</dd>' +
+    '<dt>Spawn odds</dt><dd>' + (c.odds.day ? pct(c.odds.day) + " by day" : "never by day") + ', ' + (c.odds.night ? pct(c.odds.night) + " at night" : "never at night") + '</dd>' +
+    '<dt>Tries</dt><dd>' + d.attempts + ', then flees ' + Math.round(d.flee * 100) + '% of the time after each miss; near miss catches ' + Math.round(d.near * 100) + '%</dd>' +
+    '<dt>Sprite</dt><dd>' + c.w + ' x ' + c.h + ' px <span class="sw">' + c.palette.map(p => '<i style="background:' + p + '" title="' + p + '"></i>').join("") + '</span></dd></dl>' +
+    '<p class="mech"><strong>' + esc(m.name) + '</strong> (' + m.skill + '): ' + tune + (photo ? '. Logged as a <strong>photo</strong>, not a catch.' : '.') + '</p>' +
+    '<p class="fact">' + esc(c.fact) + '</p>' +
+    '<div class="rev" data-key="creature-' + esc(c.id) + '" data-label="' + esc(c.name) + '"></div></article>';
+}).join("");
+
+const sceneText = { "day": "Ambient loop by day: canopy, trunks, vines, drips falling, light shafts.", "night": "Ambient loop at night: the same forest, cooler and darker, with fireflies." };
+const describe = n => sceneText[n] || ("The " + n.split("-")[0] + " loop with the " + n.split("-")[1] + " patch rustling: a creature has arrived.");
+document.getElementById("scenes").innerHTML = D.scenes.map(s =>
+  '<article class="card"><canvas data-s="' + s.name + '"></canvas><div class="head"><h3>' + s.name + '</h3><span class="saved">' + s.frames + ' frames, ' + (s.frames / s.fps) + ' s loop</span></div>' +
+  '<p class="fact">' + describe(s.name) + '</p><div class="rev" data-key="scene-' + s.name + '" data-label="Scene ' + s.name + '"></div></article>').join("");
+
+document.getElementById("meters").innerHTML = D.meters.map(m =>
+  '<div class="mrow"><span class="px">Diff ' + m.d + '</span><canvas data-m="' + m.d + '"></canvas><span class="n">zone ' + m.zone + ' px, sweep ' + (m.sweepMs / 1000).toFixed(2) + ' s</span></div>').join("");
+
+const rows = (head, body) => '<div class="scroll"><table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map((v, i) => '<td' + (i ? ' class="n"' : '') + '>' + v + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+const rule = (key, title, lede, body) => '<article class="card"><h3>' + title + '</h3><p class="fact" style="font-style:normal">' + lede + '</p>' + body + '<div class="rev" data-key="rule-' + key + '" data-label="' + title + '"></div></article>';
+document.getElementById("rules").innerHTML =
+  rule("tiers", "Rarity tiers", "Share of encounters per tier. A tier with nobody active at this time of day passes its share down to the next tier. A Rare or better is guaranteed after " + D.pity + " encounters without one.",
+    rows(["Tier", "Weight", "In slice", "Full roster"], D.tiers.map(t => ['<span class="tier" style="background:' + t.color + '">' + cap(t.tier) + '</span>', t.weight + "%", t.count, { common: "~45", uncommon: "~35", rare: "~24", elusive: "~12", legendary: "~4" }[t.tier]]))) +
+  rule("difficulty", "Difficulty 1 to 5", "One table tunes every mechanic. Stalk clicks are encoder steps; away times are random within the range.",
+    rows(["Diff", "Tries", "Flee", "Near", "Net zone", "Sweep", "Stalk clicks", "Away"], D.difficulty.map(d => [d.d, d.attempts, Math.round(d.flee * 100) + "%", Math.round(d.near * 100) + "%", d.zone + " px", (d.sweepMs / 1000).toFixed(2) + " s", d.stalk.steps, d.stalk.away[0] / 1000 + "-" + d.stalk.away[1] / 1000 + " s"]))) +
+  rule("controls", "Controls", "The main button is Start; OK does the same, until the device test shows whether apps receive Start reliably.",
+    rows(["Input", "Does"], D.controls.map(c => [esc(c[0]), esc(c[1])]))) +
+  rule("pacing", "Encounter pacing and framing", "How often creatures show up, and how long a rustle waits. " + D.photoTiers.map(cap).join(" and ") + " creatures are photographed for the journal rather than caught.",
+    rows(["Encounter rate", "Minutes between creatures"], Object.entries(D.encounter).map(([k, v]) => [cap(k), v[0] + " to " + v[1]])) + '<p class="fact" style="font-style:normal">A rustling creature waits ' + D.rustleWait + ' s, then leaves.</p>');
+
+document.querySelectorAll(".rev").forEach(reviewBox);
+tally();
+
+// ---------- load frames, wire canvases ----------
+(async () => {
+  await Promise.all([
+    ...D.scenes.map(s => loadSheet("s:" + s.name, s.png, 72, 16, s.frames)),
+    ...D.meters.map(m => loadSheet("m:" + m.d, m.png, D.meterW, D.meterH, m.frames)),
+    ...D.creatures.map(c => loadSheet("c:" + c.id, c.png, c.w, c.h, 1)),
+  ]);
+  const pick = (cv, src) => { attach(cv, src); cv.onclick = () => show(src); };
+  document.querySelectorAll("canvas[data-c]").forEach(cv => pick(cv, creatureSource(D.creatures.find(c => c.id === cv.dataset.c))));
+  document.querySelectorAll("canvas[data-s]").forEach(cv => pick(cv, sceneSource(sceneOf(cv.dataset.s))));
+  document.querySelectorAll("canvas[data-m]").forEach(cv => pick(cv, meterSource(D.meters.find(m => m.d == cv.dataset.m))));
+  attach(hero, creatureSource(D.creatures.find(c => c.id === "blue-morpho")));
+  show(hero._src);
+  requestAnimationFrame(tick);
+})();
+
+// ---------- feedback store ----------
+try { Object.assign(state, JSON.parse(localStorage.getItem("cq-review") || "{}")); } catch (e) {}
+paintAll(); tally();
+(async () => {
+  const use = window.claude && window.claude.use;
+  db = use ? await window.claude.use("db") : null;
+  if (!db) { document.getElementById("nodb").hidden = false; return; }
+  db.collection("reviews").onSnapshot(snap => {
+    for (const d of snap.docs) { const v = d.data() || {}; state[d.id] = { status: v.status || null, note: v.note || "" }; }
+    paintAll(); tally();
+  }, () => { document.getElementById("nodb").hidden = false; });
+})();
+}
+</script>

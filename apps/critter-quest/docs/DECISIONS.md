@@ -1,0 +1,91 @@
+# Critter Quest: decisions
+
+What was decided, why, and what else was considered. Newest at the bottom. The approved game plan is
+[docs/playbooks/critter-quest.md](../../../docs/playbooks/critter-quest.md).
+
+---
+
+## D1: An ambient collecting game, starting with the tropical rainforest
+
+*2026-12-01*
+
+**Decision:** The bar shows a living biome scene. Creatures rustle in at random and are caught with the main button
+and the encoder, then logged in a field journal. The first release is the tropical rainforest, built first as a
+10-creature vertical slice and then grown to about 120 creatures. Each later release adds one biome.
+
+**Why:** The rainforest has the richest roster and the most colour, which reads best on LEDs. A vertical slice proves
+the loop on the device before most of the art is drawn.
+
+**Alternatives:** Temperate forest first (more familiar, but greener and browner on 16 px). All biomes at once (too
+much art before the mechanics are proven).
+
+## D2: Real species with real names, in original pixel art
+
+*2026-12-01*
+
+**Decision:** Every creature is a real animal, insect, plant or fungus from the biome, named as it is. There are no
+invented monsters and nothing from any existing creature-collecting franchise. The structure comes from real ecology:
+habitat layer, active time and realm. Rare colour morphs (albino, leucistic, melanistic) take the place of special
+variants.
+
+**Why:** The brief asked for creatures based on what lives in each biome. Real species are educational and carry no
+IP risk.
+
+## D3: Field-journal framing
+
+*2026-12-01*
+
+**Decision:** The player catches animals with a net or jar and collects plants as specimens. Elusive and Legendary
+creatures are photographed rather than caught: the mechanic is the same, but the verb and the journal stamp differ.
+
+**Why:** It suits real (and sometimes endangered) species, and gives the rarest tiers a distinct feel.
+
+## D4: Two axes, rarity and difficulty, in one tuning file
+
+*2026-12-01*
+
+**Decision:** Rarity sets how often a creature appears: Common 55%, Uncommon 27%, Rare 13%, Elusive 4.5%,
+Legendary 0.5%. A tier with nobody active at this time of day passes its share down to the next tier, and a Rare or
+better is guaranteed after 15 encounters without one. Difficulty (1 to 5) feeds every mechanic through one table:
+tries, flee chance, near-miss catch chance, zone width, sweep speed and stalk timings. `renderer/tuning.py` is the
+single source for the app (generated TypeScript) and the review page.
+
+**Why:** They are deliberately independent. A common fly can be hard to catch, and a rare orchid easy once found.
+Catching is mostly skill: a clean hit always catches, so a physical button feels fair.
+
+## D5: Sprites are text grids, at most 24x16, lit colours only
+
+*2026-12-01*
+
+**Decision:** Sprites are `busybar.sprite` text grids that face right, with a `mirror` helper for symmetric
+butterflies, moths and frogs. They use no near-black pixels; dark details use lit browns, reds and greys. The slice's
+10 sprites are hand-drawn. The full roster will use about 15 parametric body-plan templates, with hand-drawn Elusive
+and Legendary creatures.
+
+**Why:** The display is 16 px tall. Black is an unlit LED and reads as a hole.
+
+## D6: Full-screen backdrops with the rustle baked in
+
+*2026-12-01*
+
+**Decision:** The backdrops are full-screen 72x16 loops at 15 fps, 4 s long, by day and by night. Each layer (floor,
+understory, canopy) gets a rustle variant: the same loop with that patch shaking, plus two glinting eyes at night.
+Creatures appear where their layer rustled. The sprites, text and UI are `xpmbitmap`/text/rectangle elements drawn
+over the backdrop.
+
+**Why:** `.anim` frames are opaque, and transparent `xpmbitmap` overlays over an animation are proven (Advent
+Calendar). Baking the rustle into a backdrop variant means switching from ambient to rustle never jumps.
+
+**Alternatives:** A small rustle `.anim` over the backdrop (it would paint an opaque box).
+
+## D7: Net Swipe meters are pre-rendered and judged by elapsed time
+
+*2026-12-01*
+
+**Decision:** Each meter is a small opaque 44x5 `.anim` at 30 fps: a track, a gold-capped zone and a marker that
+sweeps back and forth. There is one per difficulty and zone placement (5 x 3). The marker's x for every frame is
+exported, and the app judges a press from milliseconds since the draw. A press within 3 px of the zone is a near miss.
+
+**Why:** Timer redraws manage about 3 fps, too slow for a timing game. The firmware plays `.anim` smoothly by itself,
+and judging against the exported positions keeps what the player sees and what the app scores identical. The
+milestone 0 device spike measures the latency offset and checks that 30 fps plays as written.
