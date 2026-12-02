@@ -311,7 +311,8 @@ Guidelines from building the first app:
 |---|---|
 | `tools/deploy.sh <app>` | Build, quit the running app, install, launch |
 | `python3 tools/screens.py --count N --every S` | Capture the front display from `GET /api/screen` into `screens/`. This is the framebuffer, not how the LEDs look in a room |
-| `curl -X POST "http://<bar>/api/input?key=ok"` | Press a button remotely (`ok`, `back`, `start`). Handy to skip to a scene before capturing it |
+| `curl -X POST "http://<bar>/api/input?key=ok"` | Press a button remotely (`ok`, `back`, `start`). Handy to skip to a scene before capturing it. `up` and `down` arrive in apps as encoder clicks (+1 / -1). Remote input sends taps only: no long press |
+| `curl -X POST "http://<bar>/api/log_dump?filename=log"` | Writes the system log to `/ext/log.txt`; read it with `GET /api/storage/read?path=/ext/log.txt` and remove it afterwards |
 | `http://<bar>/docs` | The bar's own API reference for its exact firmware |
 
 Colors and brightness still need a human looking at the real panel. LEDs are brighter and more saturated than a
@@ -349,3 +350,6 @@ Base: `http://<bar>/api`. Over Wi-Fi with a password, add the header `X-API-Toke
 - **Python and JS round halves differently** (banker's rounding vs half-up). Shared color math must use
   `floor(v + 0.5)` in Python to match `Math.round`.
 - **`.gif`, `.jpg`, `.wav` and `.mp3` in an app aren't playable.** The bar reads `.png`, `.anim` and `.snd`.
+- **Rectangles get a 1 px white border by default.** Pass `border_width: 0` for a plain filled box.
+- **`localStorage` persists** to `/ext/apps_data/jsrunner/<app-id>.localstorage.json`, written as soon as an item is
+  set. It survives quitting and reinstalling the app, and so do its settings.

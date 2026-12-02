@@ -138,3 +138,31 @@ redraw. Keeping one request in flight and sending only diffs is easy on the bar'
 - `METER_LAG_MS` (0 for now);
 - whether 30 fps meters play as written;
 - built-in text widths, scrolling and `localStorage` persistence.
+
+## D11: First run on a real bar
+
+*2026-12-02*
+
+**Decision:** These checks were made on the dev bar (firmware 1.5.1, API 27.16.0). They are kept as facts the design
+relies on, and one bug was fixed.
+- **Works as designed:**
+  - the day and night backdrops and the rustles, including the night eyes;
+  - time of day from `TimeGet`;
+  - intro → Stealth Stalk → GOT IT → CAUGHT → the scrolling fact;
+  - Net Swipe's 30 fps meter, with the judge agreeing with the marker on screen;
+  - attempt pips, retries with a new zone, and the journal (silhouettes, counts, browsing);
+  - settings read with `AppsSettingsGet`;
+  - built-in text scrolling for long names and facts.
+- **`localStorage` persists.** It is written to the bar's storage as soon as it is set, and survives quitting and
+  reinstalling. One immediate relaunch looked empty and did not happen again.
+- **Fixed:** rectangles drew a 1 px white border by default. All rectangles now go through `rect()` with
+  `border_width: 0`, and a test guards it.
+- **Fixed:** an early grab said "IT SAW YOU" when the creature wasn't looking. It now says "TOO FAR".
+
+**Still open:** these need a person at the real controls, because remote input sends taps only.
+- whether the physical Start button reaches apps;
+- whether a long press also sends a short (the whistle);
+- physical button latency against the meter (`METER_LAG_MS` is still 0);
+- how the encoder feels when creeping.
+
+The firmware logged one harmless `Interval ... not found` error.
