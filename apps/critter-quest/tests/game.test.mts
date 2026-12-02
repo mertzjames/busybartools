@@ -4,14 +4,14 @@
 // Spawning and pity, Net Swipe judging against the exported meter frames, the Stealth Stalk state machine, catch
 // resolution, the save file, and the generated data (sprites, animation files).
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { CREATURES, METER, TUNING } from "../app/shared/generated/rainforest.ts";
 import { dayPart, nextArrivalMs, pickCreature, tierWeights } from "../app/shared/spawn.ts";
 import { advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tune, turn, watching } from "../app/shared/catch.ts";
 import { fresh, load, save, SAVE_KEY, type Store } from "../app/shared/save.ts";
-import { backdropPath, silhouette, spritePos } from "../app/shared/view.ts";
+import { backdropPath, panel, pips, silhouette, spritePos, stalkBar } from "../app/shared/view.ts";
 
 const APP = new URL("../app/src/", import.meta.url);
 
@@ -223,6 +223,17 @@ test("every sprite is a valid XPM2 that fits beside the panel", () => {
     assert.ok(sil.includes(". c none"));
     assert.equal(sil.split("\n").filter((l) => l.endsWith("c #112233")).length, n - 1);
   }
+});
+
+test("no rectangle keeps the firmware's default white border", () => {
+  const els = [panel(), ...pips(2), ...stalkBar(3, 10), ...stalkBar(10, 10)];
+  for (const el of els) {
+    assert.equal(el.type, "rectangle");
+    assert.equal(el.border_width, 0, el.id);
+  }
+  // And main.ts builds its rectangles only through rect().
+  const src = readFileSync(new URL("main.ts", APP), "utf8");
+  assert.ok(!src.includes('type: "rectangle"'), "main.ts: use rect() so the border is off");
 });
 
 test("every backdrop the game can ask for exists", () => {

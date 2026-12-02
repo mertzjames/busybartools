@@ -20,9 +20,13 @@ export function stage(part: string, layer: string | null): El {
   return { id: "stage", type: "animation", path: backdropPath(part, layer), x: 0, y: 0, loop: true, z_index: 1 };
 }
 
+/** A solid rectangle. The firmware's default border is 1 px white, so it is always turned off here. */
+export function rect(id: string, x: number, y: number, width: number, height: number, color: string, z: number): El {
+  return { id, type: "rectangle", x, y, width, height, fill: "solid", fill_colors: [color], border_width: 0, z_index: z };
+}
+
 export function panel(): El {
-  return { id: "panel", type: "rectangle", x: PANEL_X, y: 0, width: PANEL_W, height: 16, fill: "solid",
-    fill_colors: ["#000000FF"], z_index: 2 };
+  return rect("panel", PANEL_X, 0, PANEL_W, 16, "#000000FF", 2);
 }
 
 /** Where the creature's sprite sits in the left area. */
@@ -75,8 +79,7 @@ export function isPhoto(c: Creature): boolean {
 export function pips(left: number): El[] {
   const out: El[] = [];
   for (let i = 0; i < 3; i++) {
-    out.push({ id: "pip" + i, type: "rectangle", x: TEXT_X + i * 3, y: 15, width: 2, height: 1, fill: "solid",
-      fill_colors: [i < left ? "#FFC83AFF" : "#2A3A30FF"], z_index: 3 });
+    out.push(rect("pip" + i, TEXT_X + i * 3, 15, 2, 1, i < left ? "#FFC83AFF" : "#2A3A30FF", 3));
   }
   return out;
 }
@@ -89,11 +92,10 @@ export const BAR_W = 36;
 export function stalkBar(progress: number, steps: number): El[] {
   const fill = Math.round((BAR_W * Math.min(progress, steps)) / steps);
   const ready = progress >= steps;
-  const els: El[] = [{ id: "bar", type: "rectangle", x: BAR_X, y: 11, width: BAR_W, height: 2, fill: "solid",
-    fill_colors: ["#24402EFF"], z_index: 3 }];
-  els.push({ id: "fill", type: "rectangle", x: BAR_X, y: 11, width: Math.max(1, fill), height: 2, fill: "solid",
-    fill_colors: [fill === 0 ? "#24402EFF" : ready ? "#FFC83AFF" : "#4CD964FF"], z_index: 4 });
-  return els;
+  return [
+    rect("bar", BAR_X, 11, BAR_W, 2, "#24402EFF", 3),
+    rect("fill", BAR_X, 11, Math.max(1, fill), 2, fill === 0 ? "#24402EFF" : ready ? "#FFC83AFF" : "#4CD964FF", 4),
+  ];
 }
 
 const EYES: Record<string, string> = {

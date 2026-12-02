@@ -9,11 +9,13 @@
 import { device } from "@shared/device";
 import { createDrawQueue, loadSettings, parseLocal } from "@shared/kit";
 import { CREATURES, TUNING } from "@shared/generated/rainforest";
-import { advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tune, turn, type Judge, type Stalk } from "@shared/catch";
+import {
+  advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tune, turn, watching, type Judge, type Stalk,
+} from "@shared/catch";
 import { dayPart, nextArrivalMs, pickCreature, type DayPart, type Rate } from "@shared/spawn";
 import { deviceStore, load, save } from "@shared/save";
 import {
-  eye, isPhoto, nameLine, panel, pips, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, type El,
+  eye, isPhoto, nameLine, panel, pips, rect, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, type El,
 } from "@shared/view";
 import type { Creature } from "@shared/types";
 import manifest from "./appmeta/manifest.json";
@@ -246,9 +248,11 @@ function main(): void {
 
   function pounce(): void {
     const s = stalk!;
-    const judge = grab(s, Date.now());
+    const now = Date.now();
+    const seen = watching(s, now);
+    const judge = grab(s, now);
     if (judge === "miss") setBack(s);
-    verdict(judge, judge === "hit" ? "GOT IT!" : s.progress === 0 ? "IT SAW YOU" : "TOO FAR");
+    verdict(judge, judge === "hit" ? "GOT IT!" : seen ? "IT SAW YOU" : "TOO FAR");
   }
 
   /** Shows the attempt's verdict for a moment, then resolves it: caught, try again, or it flees. */
@@ -311,7 +315,7 @@ function main(): void {
     const info = pageFact && caught ? c.fact : status + "   " + total + "/" + CREATURES.length;
     show([
       stage(part, null),
-      { id: "cover", type: "rectangle", x: 0, y: 0, width: 72, height: 16, fill: "solid", fill_colors: ["#000000FF"], z_index: 2 },
+      rect("cover", 0, 0, 72, 16, "#000000FF", 2),
       sprite(c, caught ? c.xpm : silhouette(c.xpm, seen ? "#4A6A58" : "#26342C")),
       text("name", seen || caught ? c.name : "???", "small", 0, caught ? "#E9F2E2FF" : SOFT, true),
       text("info", info, "tiny", 10, caught ? tierColor(c.rarity) : SOFT, true),
