@@ -267,3 +267,33 @@ the default, so a show never fails to start because of settings.
 - Pointing `subdir` at `apps/<app>` so the README could be the description. Rejected: the build needs
   `package.json` at the `subdir` root, and the READMEs are written for developers (with tables and code, which the
   catalog's Markdown subset rejects).
+
+## R13 — ON CALL during a running app: a Mac-side helper quits and relaunches it
+*2026-12-09*
+
+**Decision:**
+- `tools/oncall.sh` runs on the Mac that takes calls. A small Swift watcher (`tools/oncall/micwatch.swift`) asks
+  Core Audio whether any process is recording (`kAudioProcessPropertyIsRunningInput`, macOS 14.2+, with a
+  device-level fallback). When the microphone has been on for 2 s, the script quits the running app
+  (`POST /api/apps/quit`) so the bar shows its own ON CALL screen. When it has been off for 5 s, the script launches
+  the app named by `--app` / `BUSYBAR_ONCALL_APP` again, but only if it had to quit one.
+- No app changes. It works for every app, including ones from outside this repo.
+
+**Why:**
+- If a call starts while an app is running, the app keeps the screen and ON CALL never shows. Tested on a bar
+  (firmware 1.5.1, API 27.16.0): with ON CALL already showing, `apps/launch` succeeds, but ON CALL stays on screen
+  over the running app. Once the app quits, ON CALL appears.
+- Apps can't see the call. The bar's OpenAPI spec, `/api/status`, `/api/busy/snapshot` (still `NOT_STARTED` during
+  a call) and the state stream have nothing about it, and `GET /api/busy` returns 404. The BUSY desktop app uses a
+  private channel. So the signal has to come from the Mac.
+- The Core Audio process property is true only while something records, so a headset that is just playing audio
+  doesn't count. It reads the state without opening the microphone, so it needs no microphone permission.
+- The hold times stop short blips (a notification sound, a brief dictation) from closing and reopening the app.
+
+**Alternatives:**
+- The helper sets a flag in the bar's storage, and the shared kit polls it and pauses the show behind its own ON CALL
+  card. Rejected for now: every app needs a rebuild and release, each adds a request every few seconds, and the card
+  would have to be original art instead of BUSY's own screen. The app would keep its place, though.
+- Lowering the apps' draw priority. It doesn't help: the problem is which app is in the foreground, not which draw
+  wins.
+- Remembering which app was running. The API can't tell, so the helper relaunches a configured app instead.
