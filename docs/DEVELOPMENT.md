@@ -59,6 +59,8 @@ tools/
   vendor-kit.sh             copy lib/ts/busybar into each app's app/shared/vendor/ (--check: verify)
   catalog.py                check an app against the BUSY Apps Catalog's rules; print its catalog manifest
   lib.sh                    shared shell helpers (app resolution, Node 24, API auth)
+  oncall.sh                 macOS: quit the running app while the mic is in use, so the bar's ON CALL shows
+  oncall/micwatch.swift     its microphone watcher (Core Audio; built into oncall/.build/ on first run)
 docs/
   INSTALLING.md             end-user install guide
   DEVELOPMENT.md            this file
@@ -300,6 +302,12 @@ Guidelines from building the first app:
 **Time.**
 - `device.TimeGet()` returns the bar's local time as ISO 8601 with its offset, e.g. `2026-11-26T18:05:42-05:00`.
 - Read the wall-clock fields directly. Don't use JS `Date` local-time methods, which don't know the bar's time zone.
+
+**ON CALL.**
+- The BUSY desktop app sends ON CALL to the bar over a private channel. No HTTP endpoint, state-stream field or
+  `listen()` event exposes it, so an app can't tell a call is on (checked on API 27.16.0).
+- While ON CALL is showing, a launched app runs but stays hidden behind it. But a call that starts while an app is
+  running doesn't take the screen. `tools/oncall.sh` covers that from the Mac (R13).
 
 **Requests.**
 - Every draw is an HTTP request to the bar's own web server, handled one at a time.

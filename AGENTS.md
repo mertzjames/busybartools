@@ -35,7 +35,7 @@ lib/python/busybar/       shared render kit (Python): canvas, fx, party, font, s
 lib/ts/busybar/           shared TypeScript: xpmtext, walltime, drawqueue, holidays, showrunner, settings, sun
                           (edit here; tools/vendor-kit.sh copies it into each app's app/shared/vendor/busybar/)
 lib/tests/                kit tests; tools/check.sh runs them first
-tools/                    shared scripts: check, deploy, release, new-app, screens, vendor-kit, catalog, lib.sh
+tools/                    shared scripts: check, deploy, release, new-app, screens, vendor-kit, catalog, oncall, lib.sh
 docs/                     INSTALLING.md (users), DEVELOPMENT.md (devs), CATALOG.md (publishing), DECISIONS.md (R1…)
 .github/workflows/        ci.yml (PR checks, job "check"), release.yml (tag -> GitHub Release)
 ```

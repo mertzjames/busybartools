@@ -83,6 +83,53 @@ running, then installs and launches it. `.env` is git-ignored, so your address a
 
 App ids are listed in each release's notes and in each app's `app/src/appmeta/manifest.json`.
 
+## Keep ON CALL visible while an app runs
+
+The BUSY desktop app tells the bar when your Mac's microphone is in use, and the bar shows **ON CALL**. The bar only
+switches to ON CALL when no app is running, though: if a call starts while an app is on screen, the app stays there.
+`tools/oncall.sh` fixes that from your Mac. It needs a clone of this repo, `.env` set up for your bar (see
+[Install from source](#install-from-source)), and the Xcode Command Line Tools (`xcode-select --install`).
+
+1. Run it on the Mac you take calls on (the one running the BUSY desktop app):
+
+   ```bash
+   tools/oncall.sh --check                  # prints "microphone: on" during a call
+   tools/oncall.sh --app wizard-thanksgiving --dry-run   # watch what it would do, without touching the bar
+   tools/oncall.sh --app wizard-thanksgiving
+   ```
+
+2. When the microphone turns on (and stays on for 2 seconds), it quits the running app, and the bar shows ON CALL.
+   When the microphone has been off for 5 seconds, it launches the `--app` you named again. The bar can't report
+   which app was running, so name the one you usually leave on (an app folder or an app ID). You can also set
+   `BUSYBAR_ONCALL_APP` in `.env`. Without either, apps stay closed after the call.
+
+3. To start it at login, save this as `~/Library/LaunchAgents/io.github.busybartools.oncall.plist`, replacing
+   `<repo>` with the full path to your clone:
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+   <plist version="1.0">
+   <dict>
+     <key>Label</key><string>io.github.busybartools.oncall</string>
+     <key>ProgramArguments</key>
+     <array><string>/bin/bash</string><string><repo>/tools/oncall.sh</string></array>
+     <key>RunAtLoad</key><true/>
+     <key>KeepAlive</key><true/>
+     <key>StandardOutPath</key><string>/tmp/busybar-oncall.log</string>
+     <key>StandardErrorPath</key><string>/tmp/busybar-oncall.log</string>
+   </dict>
+   </plist>
+   ```
+
+   Then run `launchctl load ~/Library/LaunchAgents/io.github.busybartools.oncall.plist`. Run it once by hand first, so
+   the watcher is built before launchd starts it.
+
+Good to know:
+- It watches any recording, not just calls, so long dictation also closes the app.
+- It closes the app even if ON CALL is turned off in the BUSY app. Stop the helper if you don't use ON CALL.
+- If you start a different app during the call, the helper still launches `--app` afterwards.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -90,5 +137,6 @@ App ids are listed in each release's notes and in each app's `app/src/appmeta/ma
 | Everything times out over Wi-Fi (ping, web page, API) | Your computer can't reach the bar. If the bar is on a separate guest or smart-device network (VLAN), allow your computer to reach the bar's IP on TCP port 80, join the same network, or use USB. |
 | `/api/version` works but other calls return `403 Forbidden` | Wi-Fi HTTP API access is off, or a password is required. See [Enable the HTTP API over Wi-Fi](#enable-the-http-api-over-wi-fi). |
 | Install fails with `400`, and the app then vanishes from the Apps list | It was running during the install. Quit it (short-press **Back**) and install again. `tools/deploy.sh` does this for you. |
+| A call starts but the app stays on screen instead of ON CALL | The bar only shows ON CALL when no app is running. Run [`tools/oncall.sh`](#keep-on-call-visible-while-an-app-runs) on your Mac. |
 | The app shows the wrong time | Apps use the bar's clock. Set the bar's time zone and time in its settings. |
 | `Unsupported engine` or other Node errors when building | The BUSY CLI needs Node 24. Use the `tools/` scripts, which run it with Node 24 for you. |

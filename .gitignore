@@ -14,6 +14,7 @@ node_modules/
 # Local scratch / device screenshots
 scratch/
 screens/
+tools/oncall/.build/
 .DS_Store
 
 # Generated previews (regenerate with the app's build) — see apps/wizard-thanksgiving/docs/DECISIONS.md D11
