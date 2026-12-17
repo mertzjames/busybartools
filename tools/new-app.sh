@@ -42,6 +42,15 @@ rm -f "$dest/app/.gitignore" "$dest/app/AGENTS.md"   # the repo-level .gitignore
 rm -rf "$dest/app/.github"                           # CI/release workflows live at the repo level, not per app
 rm -f "$dest/app/README.md"                          # the app README lives at apps/<folder>/README.md
 rm -f "$dest/app/shared/datetime.ts"                 # uses JS Date local time; use @shared/vendor/busybar/walltime.ts instead
+# create-app 0.5.0 targets busy-lib 0.21. Move it to busy-lib 1.x and the kit's device client (docs/DECISIONS.md R14).
+perl -pi -e 's{"\@busy-app/busy-lib": "[^"]*"}{"\@busy-app/busy-lib": "^1.0.1"}' "$dest/app/package.json"
+perl -pi -e 's/\bdevice\.DisplayDraw\(/device.displayDraw(/g' "$dest/app/src/main.ts"
+cat > "$dest/app/shared/device.ts" <<'DEVICE_EOF'
+import { createDevice } from "./vendor/busybar/device.ts";
+
+/** The bar this app runs on (busy-lib's BusyBarAppClient; see vendor/busybar/device.ts). */
+export const device = createDevice(__BUSY_ADDR__);
+DEVICE_EOF
 (cd "$dest/app" && node24 "npm install --no-fund --no-audit")
 "$REPO_ROOT/tools/vendor-kit.sh" "$folder"            # lib/ts/busybar -> app/shared/vendor/busybar
 
