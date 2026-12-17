@@ -130,6 +130,10 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - A failed request rejects with the bar's own message. A draw gets 409 "Not drawn due to low priority" while a
   higher-priority app holds the screen, and the bar drops the app's elements: redraw when it lets go.
 - Colors are `#RRGGBBAA`.
+- `displayClear({ element_ids })` fails as a whole (HTTP 400) on firmware 1.6.2 if any id isn't on screen. Clear
+  only ids you have drawn.
+- To read an app's errors on the bar, dump its log: `POST /api/log_dump`, then `GET /api/storage/read?path=…`.
+  (busy-lib before 1.0 reported every HTTP error there as `TypeError: Expected a function`.)
 - Built-in fonts are ASCII-only (`tiny`, `small`, `normal`, `bold`, `large`, `extra_large`). For styled or custom
   text, render an `xpmbitmap` (at most 32 colors, within 72×16).
 
