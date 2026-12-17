@@ -246,6 +246,10 @@ the default, so a show never fails to start because of settings.
   `screenshots/` (72×16 PNGs captured from a bar with `tools/screens.py --raw`). The catalog only reads files
   inside `subdir`. `tools/catalog.py` checks an app at a commit against the catalog's rules, can build `app/` alone
   the way the catalog does, and prints the catalog manifest.
+- **The holiday apps go in the Clocks category.** The catalog has no holiday or seasonal category. Each app shows the
+  time, the date and a countdown to its holiday between scenes, so Clocks describes what it does all year. (Art was
+  the first draft for Advent Calendar and Hanukkah, and was changed before either was published.) `tools/catalog.py`
+  defaults to `clocks`. A category is fixed once an app's first version is published.
 - **Wizarding Thanksgiving stays out of the catalog** and keeps its `wizard.thanksgiving` ID. Its scenes lean on a
   well-known book series (a sorting hat, "Expecto", house colors, a quoted speech), and the catalog's terms reject
   apps that infringe third-party rights. It stays available from GitHub Releases.
