@@ -338,8 +338,30 @@ real error, which is the problem.
 
 ---
 
+## R15 — Apps may use internet services, and must say what they send
+*2026-11-30*
+
+**Decision:** An app may fetch data from the internet (Weather Clock, the first, calls Open-Meteo). Such an app
+must:
+- say in its README and `app/CATALOG.md` what it sends, to whom and how often, and credit the data source as its
+  license asks;
+- send as little as it needs (Weather Clock rounds coordinates to about 1 km) and use no service that needs a
+  personal key in the app;
+- make one request at a time, back off after a failure, and cache the last good answer (in `localStorage`, with
+  every access in try/catch);
+- keep working without the network. The clock and anything else that doesn't depend on the data still runs.
+
+**Why:** These apps run on a shared screen in someone's home or office, and the catalog shows their description
+before install. Apps share CPU with the bar's web server, and a TLS request takes 1–2 s on the bar.
+
+**Alternatives:** Keeping every app offline. Rejected: a live-data clock was asked for. BUSY's own signed services
+(`apps-api.busy.app`, used by the official Weather app) are another option, but they aren't documented for
+third-party apps (Weather Clock D1).
+
+---
+
 ## R16 — Recover when a higher-priority app holds the display
-*2026-12-17* (R15 is Weather Clock's, in its own PR.)
+*2026-12-17*
 
 **Decision:**
 - The kit's draw queue takes an `onHeld` callback. When the bar refuses a request with 409 because a higher-priority
