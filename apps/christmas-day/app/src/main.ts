@@ -6,7 +6,7 @@
 // Buttons: OK = skip to the next step, encoder = next/previous step, Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
+import { createDrawQueue, HELD_RETRY_MS, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
 import manifest from "./appmeta/manifest.json";
 import { FONTS, SHOW } from "@shared/generated/show";
 
@@ -34,7 +34,7 @@ function main(): void {
   let textOnScreen = false;
 
   // one request at a time; a newer draw for the same slot replaces an unsent one
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: Element[]) =>
     queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
@@ -49,6 +49,17 @@ function main(): void {
   function clearTimers(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
+  }
+
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and replay the current step later; while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    textOnScreen = false;
+    later(HELD_RETRY_MS, () => go(stepIndex));
   }
 
   function stage(path: string, loop: boolean): Element {

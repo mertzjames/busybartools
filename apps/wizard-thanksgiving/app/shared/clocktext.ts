@@ -5,3 +5,4 @@ export { textBitmap, textWidth } from "./vendor/busybar/xpmtext.ts";
 export type { Bitmap, Font, TextSpec } from "./vendor/busybar/xpmtext.ts";
 export { nextMinute, parseWallClock } from "./vendor/busybar/walltime.ts";
 export type { WallClock } from "./vendor/busybar/walltime.ts";
+export { createDrawQueue, HELD_RETRY_MS } from "./vendor/busybar/drawqueue.ts";

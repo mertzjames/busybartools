@@ -8,7 +8,7 @@
 
 import { device } from "@shared/device";
 import { browse, cardLines, cycleSteps, dateLabel, msUntilCardChange, type Line, type Step } from "@shared/advent";
-import { addSeconds, createDrawQueue, parseLocal, textBitmap, type Font, type LocalTime } from "@shared/kit";
+import { addSeconds, createDrawQueue, HELD_RETRY_MS, parseLocal, textBitmap, type Font, type LocalTime } from "@shared/kit";
 import { FONTS, SHOW } from "@shared/generated/show";
 import manifest from "./appmeta/manifest.json";
 
@@ -26,11 +26,12 @@ function main(): void {
   let stopped = false;
   let token = 0; // bumps on every restart, so stale timers and responses do nothing
   let timers: ReturnType<typeof setTimeout>[] = [];
-  let textOnScreen = false;
+  // text ids drawn and not yet cleared: firmware 1.6.2 rejects a whole clear if any id it names isn't on screen
+  let textIds: string[] = [];
   let view: number | null = null; // browsed day, or null to follow today
   let now: LocalTime | null = null; // the last time read from the bar
 
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: Element[]) =>
     queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
@@ -60,14 +61,26 @@ function main(): void {
     });
   }
 
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and replay the loop from today's door later; while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    textIds = [];
+    later(HELD_RETRY_MS, restart);
+  }
+
   function stage(path: string, loop: boolean): void {
     draw("stage", [{ id: "stage", type: "animation", path, x: 0, y: 0, loop, z_index: 1 }]);
   }
 
   function clearText(): void {
-    if (!textOnScreen) return;
-    queue.send("clear-text", () => device.displayClear({ application_name: APP, element_ids: TEXT_IDS }));
-    textOnScreen = false;
+    if (!textIds.length) return;
+    const ids = textIds;
+    queue.send("clear-text", () => device.displayClear({ application_name: APP, element_ids: ids }));
+    textIds = [];
   }
 
   /** Draws up to two lines of live text, fading in with three opacity steps. */
@@ -82,9 +95,11 @@ function main(): void {
         draw("text", bitmaps.map((b, i) => ({
           id: TEXT_IDS[i], type: "xpmbitmap", data: b.data, x: b.x, y: b.y, opacity, z_index: 2,
         }) as Element));
+        // record ids as they are queued (a restart can cancel a pending fade step); a redraw with fewer lines
+        // leaves the old ones up, so keep every id drawn since the last clear
+        for (const id of TEXT_IDS.slice(0, bitmaps.length)) if (textIds.indexOf(id) < 0) textIds.push(id);
       });
     });
-    textOnScreen = true;
   }
 
   function playStep(steps: Step[], i: number): void {
