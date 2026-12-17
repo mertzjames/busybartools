@@ -6,7 +6,7 @@
 // Buttons: OK = skip to the next step, encoder = next/previous step, Back = quit.
 
 import { device } from "@shared/device";
-import { nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
+import { createDrawQueue, HELD_RETRY_MS, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
 import manifest from "./appmeta/manifest.json";
 import { FONTS, SHOW } from "@shared/generated/show";
 
@@ -33,28 +33,9 @@ function main(): void {
   let timers: ReturnType<typeof setTimeout>[] = [];
   let textOnScreen = false;
 
-  // --- one request at a time; a newer draw for the same slot replaces an unsent one ---
-  let busy = false;
-  const queue: { slot: string; run: () => Promise<unknown> }[] = [];
-  function send(slot: string, run: () => Promise<unknown>): void {
-    const existing = queue.findIndex((q) => q.slot === slot);
-    if (existing >= 0) queue.splice(existing, 1);
-    queue.push({ slot, run });
-    void pump();
-  }
-  async function pump(): Promise<void> {
-    if (busy) return;
-    busy = true;
-    while (queue.length && !stopped) {
-      const job = queue.shift()!;
-      try {
-        await job.run();
-      } catch (err) {
-        report(err);
-      }
-    }
-    busy = false;
-  }
+  // one request at a time; a newer draw for the same slot replaces an unsent one (the kit's drawqueue)
+  const queue = createDrawQueue(report, { onHeld });
+  const send = (slot: string, run: () => Promise<unknown>) => queue.send(slot, run);
   const draw = (slot: string, elements: Element[]) =>
     send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
@@ -69,6 +50,17 @@ function main(): void {
   function clearTimers(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
+  }
+
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and replay the current step later; while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    textOnScreen = false;
+    later(HELD_RETRY_MS, () => go(stepIndex));
   }
 
   function stage(path: string, loop: boolean): Element {
@@ -146,7 +138,7 @@ function main(): void {
     stopped = true;
     token++;
     clearTimers();
-    queue.length = 0;
+    queue.stop();
     void device.displayClear({ application_name: APP }).catch(report);
     // The listener is the last handle: unbind after this callback returns.
     setTimeout(unbind, 0);

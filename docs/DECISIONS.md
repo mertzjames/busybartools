@@ -335,3 +335,38 @@ build their cards differently, so they never hit it.
 **Alternatives:** Keeping `new BusyBar(...)` and only renaming the methods was a smaller diff, but it keeps the
 heavier per-request pipeline and puts every method in the bundle. Pinning 0.21 and catching its TypeError hides the
 real error, which is the problem.
+
+---
+
+## R16 — Recover when a higher-priority app holds the display
+*2026-12-17* (R15 is Weather Clock's, in its own PR.)
+
+**Decision:**
+- The kit's draw queue takes an `onHeld` callback. When the bar refuses a request with 409 because a higher-priority
+  app holds the display, the queue logs it once, drops its pending jobs (they would be refused too) and calls
+  `onHeld`. The first request that succeeds afterwards logs that the display is back.
+- A clear that the bar answers with "this application_name is currently not displaying anything" isn't reported:
+  the elements it meant to remove are already gone. This happens when a hold starts and the app's next request is a
+  clear rather than a draw.
+- On `onHeld` an app forgets what it thinks is on screen (the bar dropped its elements) and redraws the current step
+  after `HELD_RETRY_MS` (3 s). The redraw is the probe: while the display is still held it is refused, and the cycle
+  repeats, at one request every 3 s.
+- `createShow` does this for every show-runner app. Advent Calendar, Christmas Day, New Year's Eve and Wizarding
+  Thanksgiving do it in their own loops. Wizarding Thanksgiving's hand-written queue is replaced by the kit's.
+- On Call needs nothing from the apps. With the current BUSY update the bar handles an ON CALL session itself, so
+  the apps carry no On Call code and the `tools/oncall.sh` helper (#45) was dropped.
+
+**Why:** On firmware 1.6.2 a higher-priority draw (another app, a script, a home-automation integration) makes the
+bar refuse the running app's draws and drop its elements. Before this change the apps logged an error for every
+refused draw, and when the other app let go the bar showed its "Loading..." page until the app's next step happened
+to redraw. A show-runner card could also keep lines it believed were still on screen. On a bar, with a priority-60
+takeover for 10–12 s, Kwanzaa, Christmas Day and New Year's Eve now log two lines and are back within 1–2 s of the
+release.
+
+**Alternatives:**
+- Polling `/api/apps/running` or the display state to detect the hold. Rejected: no endpoint reports who holds the
+  display, and a draw is the only reliable probe.
+- A periodic heartbeat redraw, to notice a hold that starts and ends inside one scene. Rejected for now: it costs a
+  request every few seconds all day. Without it, such a short hold leaves "Loading..." up until the scene ends
+  (at most one scene, about 10 s).
+- Quitting the app on a 409. Rejected: the screen would stay on the Apps menu after the other app lets go.
