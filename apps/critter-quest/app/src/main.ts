@@ -14,6 +14,7 @@ import {
 } from "@shared/catch";
 import { dayPart, nextArrivalMs, pickCreature, type DayPart, type Rate } from "@shared/spawn";
 import { deviceStore, load, save } from "@shared/save";
+import { createScreen, type ScreenIO } from "@shared/screen";
 import {
   eye, isPhoto, nameLine, panel, pips, rect, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, type El,
 } from "@shared/view";
@@ -30,6 +31,10 @@ const FACT_MS = 7000;
 const STALK_TICK_MS = 100;
 const WHISTLE_COOLDOWN_MS = 120000;
 const CLOCK_REFRESH_MS = 600000;
+/** How often to check that the bar still shows our elements (another app may have taken the screen). */
+const PROBE_MS = 10000;
+const RETRY_MIN_MS = 1000;
+const RETRY_MAX_MS = 15000;
 /** Press-to-animation latency allowance for Net Swipe; measured by the device spike (milestone 0). */
 const METER_LAG_MS = 0;
 const GOLD = "#FFC83AFF";
@@ -63,56 +68,54 @@ function main(): void {
   let page = 0;
   let pageFact = false;
 
-  // ---- drawing: diff against what's on screen, send only changes, one request in flight ----
+  // ---- drawing: send only what changed, one request in flight, redraw everything after a failure (D12) ----
   const queue = createDrawQueue(report);
-  const sent = new Map<string, string>();
-  const pending = new Map<string, El>();
-  const clearIds = new Set<string>();
-  const drawn: Record<string, () => void> = {};
+  const screen = createScreen((ids) => {
+    if (ids.indexOf("meter") >= 0) meterStart = Date.now(); // the meter restarts at frame 0 whenever it is drawn
+  });
+  const io: ScreenIO = {
+    draw: (els) => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements: els as unknown as Element[] }),
+    clear: (ids) => device.DisplayClear(ids ? { application_name: APP, element_ids: ids } : { application_name: APP }),
+  };
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let retryMs = RETRY_MIN_MS;
+  let failing = false; // log the first failure of a streak and the recovery, not every retry
 
   function flush(): void {
     queue.send("flush", async () => {
-      if (clearIds.size) {
-        const ids = Array.from(clearIds);
-        clearIds.clear();
-        await device.DisplayClear({ application_name: APP, element_ids: ids });
+      const ok = await screen.flush(io);
+      if (ok) {
+        if (failing) report("screen redrawn");
+        failing = false;
+        retryMs = RETRY_MIN_MS;
+        return;
       }
-      if (!pending.size) return;
-      const els = Array.from(pending.values());
-      pending.clear();
-      await device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements: els as unknown as Element[] });
-      for (const el of els) {
-        const cb = drawn[el.id];
-        if (cb) {
-          delete drawn[el.id];
-          cb();
-        }
-      }
+      if (!failing) report("screen lost or a draw refused; redrawing until the bar accepts it");
+      failing = true;
+      if (retry || stopped) return;
+      retry = setTimeout(() => {
+        retry = null;
+        if (!stopped) flush();
+      }, retryMs);
+      retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+    });
+  }
+
+  function checkScreen(): void {
+    queue.send("probe", async () => {
+      if (!(await screen.probe(io))) flush();
     });
   }
 
   /** Puts exactly these elements on screen: changed ones are sent, missing ones cleared. */
   function show(els: El[]): void {
-    const keep = new Set(els.map((e) => e.id));
-    for (const id of Array.from(sent.keys())) {
-      if (!keep.has(id)) {
-        sent.delete(id);
-        pending.delete(id);
-        clearIds.add(id);
-      }
-    }
-    patch(els);
+    screen.show(els);
+    flush();
   }
 
   /** Sends only these elements (others stay as they are). */
   function patch(els: El[]): void {
-    for (const el of els) {
-      const json = JSON.stringify(el);
-      if (sent.get(el.id) === json) continue;
-      sent.set(el.id, json);
-      clearIds.delete(el.id);
-      pending.set(el.id, el);
-    }
+    screen.patch(els);
     flush();
   }
 
@@ -208,17 +211,14 @@ function main(): void {
     const c = creature!;
     enter("net");
     zone = Math.floor(rng() * 3) % 3;
-    meterStart = null;
-    sent.delete("meter"); // always re-send, so the meter restarts at frame 0 and the timing below lines up
-    drawn.meter = () => {
-      meterStart = Date.now();
-    };
+    meterStart = null; // set when the meter is drawn (see createScreen above)
+    screen.resend("meter"); // always re-send, so the meter restarts at frame 0 and the timing below lines up
     show([...base(c), { id: "meter", type: "animation", path: meterPath(c.difficulty, zone), x: TEXT_X, y: 10,
       loop: true, z_index: 3 }, ...pips(attemptsLeft)]);
   }
 
   function swipe(): void {
-    if (meterStart === null) return; // not on screen yet
+    if (meterStart === null || !screen.onBar("meter")) return; // not on screen (yet, or any more)
     const { judge } = judgeSwipe(creature!.difficulty, zone, Date.now() - meterStart - METER_LAG_MS);
     verdict(judge, judge === "hit" ? "GOT IT!" : judge === "near" ? "SO CLOSE" : "MISSED");
   }
@@ -345,6 +345,8 @@ function main(): void {
     enter("ambient");
     cancelArrival();
     clearInterval(clock);
+    clearInterval(watch);
+    if (retry) clearTimeout(retry);
     queue.stop();
     void device.DisplayClear({ application_name: APP }).catch(report);
     setTimeout(unbind, 0); // the listener is the last handle: unbind after this callback returns
@@ -392,6 +394,7 @@ function main(): void {
   });
 
   const clock = setInterval(readClock, CLOCK_REFRESH_MS);
+  const watch = setInterval(checkScreen, PROBE_MS);
   readClock();
   ambient();
   void loadSettings(device, APP, SETTINGS_VERSION, { rate: "normal" }, report).then((s) => {

@@ -166,3 +166,30 @@ relies on, and one bug was fixed.
 - how the encoder feels when creeping.
 
 The firmware logged one harmless `Interval ... not found` error.
+
+## D12: Redraw everything when the bar loses our elements
+
+*2026-12-16*
+
+**Decision:** The draw diff moved into `app/shared/screen.ts`, which tracks what the app wants on screen against
+what the bar last accepted. Any failed draw or clear marks the screen lost. The next flush then clears all of the
+app's elements and redraws everything wanted, retrying with back-off from 1 s to 15 s. Every 10 s the app sends a
+no-op clear (`element_ids: []`) to notice a loss that no request reported. Net Swipe ignores presses while the meter
+is not known to be on screen, and the meter's start time resets whenever it is redrawn.
+
+**Why:** On the dev bar (firmware 1.6.2, API 29.1.0), playing for a while left the screen stuck on the system's
+"Loading..." page while the app kept running. Probing the bar showed:
+- a draw from a lower-priority app is refused with 409 "Not drawn due to low priority", and the bar does not log it;
+- after a higher-priority app lets go, our elements are gone, and nothing tells the app;
+- a clear is refused as a whole (400) if any id is missing, and a clear of `[]` succeeds only while the app has
+  something drawn;
+- busy-lib 0.21.1 reports every error response as the TypeError "Expected a function", because the runtime's
+  `Response` has no `clone()`, so the app cannot tell these cases apart.
+
+The old diff marked an element as sent before the request ran, so a refused draw was never sent again, and a
+dropped screen was never redrawn. Taking the screen for 5 s with a test app at priority 60 reproduced it. With this
+change the game redraws within about 2 s of the screen being released, including changes made while it was taken.
+
+**Alternatives:** Re-sending the backdrop on a timer would restart its animation visibly. Re-sending only the
+failed elements does not help when the bar has dropped all of them. Upgrading busy-lib (1.0.1 is out) could make the
+errors readable, but it affects every app and is its own change.

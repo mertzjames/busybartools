@@ -2,7 +2,7 @@
 //   node --experimental-strip-types --test tests/game.test.mts
 //
 // Spawning and pity, Net Swipe judging against the exported meter frames, the Stealth Stalk state machine, catch
-// resolution, the save file, and the generated data (sprites, animation files).
+// resolution, the save file, the screen diff and its recovery, and the generated data (sprites, animation files).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -12,6 +12,7 @@ import { dayPart, nextArrivalMs, pickCreature, tierWeights } from "../app/shared
 import { advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tune, turn, watching } from "../app/shared/catch.ts";
 import { fresh, load, save, SAVE_KEY, type Store } from "../app/shared/save.ts";
 import { backdropPath, panel, pips, silhouette, spritePos, stalkBar } from "../app/shared/view.ts";
+import { createScreen, type ScreenIO } from "../app/shared/screen.ts";
 
 const APP = new URL("../app/src/", import.meta.url);
 
@@ -244,4 +245,125 @@ test("every backdrop the game can ask for exists", () => {
     }
   }
   for (const c of CREATURES) assert.ok(["floor", "understory", "canopy"].includes(c.layer), c.id);
+});
+
+// ---- the screen diff (D12) ----
+
+/** A fake bar that records requests and can be told to refuse them, like a busy or taken-over bar. */
+function fakeBar() {
+  const log: string[] = [];
+  const held = new Map<string, string>(); // what the bar shows: id -> JSON
+  const bar = { log, held, refuse: false };
+  const io: ScreenIO = {
+    async draw(els) {
+      log.push("draw " + els.map((e) => e.id).join(","));
+      if (bar.refuse) throw new TypeError("Expected a function"); // what busy-lib throws for any HTTP error
+      for (const e of els) held.set(e.id, JSON.stringify(e));
+    },
+    async clear(ids) {
+      log.push(ids ? "clear " + ids.join(",") : "clear all");
+      if (bar.refuse) throw new TypeError("Expected a function");
+      if (!ids) return void held.clear();
+      // The bar refuses the whole request if any id is missing, and an empty list when it holds nothing of ours.
+      if (!held.size || ids.some((id) => !held.has(id))) throw new TypeError("Expected a function");
+      for (const id of ids) held.delete(id);
+    },
+  };
+  return { bar, io };
+}
+
+const el = (id: string, v = 0) => ({ id, type: "text", text: id + v });
+
+test("screen: sends only what changed, and clears what is no longer wanted", async () => {
+  const { bar, io } = fakeBar();
+  const drawn: string[][] = [];
+  const s = createScreen((ids) => drawn.push(ids));
+  s.show([el("stage"), el("name")]);
+  assert.equal(await s.flush(io), true);
+  s.show([el("stage"), el("name", 1)]);
+  assert.equal(await s.flush(io), true);
+  s.show([el("stage")]);
+  assert.equal(await s.flush(io), true);
+  assert.equal(await s.flush(io), true);
+  assert.deepEqual(bar.log, ["draw stage,name", "draw name", "clear name"]);
+  assert.deepEqual(drawn, [["stage", "name"], ["name"]]);
+  assert.deepEqual([...bar.held.keys()], ["stage"]);
+});
+
+test("screen: a failed draw is not forgotten; everything is redrawn once the bar accepts it", async () => {
+  const { bar, io } = fakeBar();
+  const s = createScreen(() => {});
+  s.show([el("stage"), el("eye")]);
+  await s.flush(io);
+  bar.refuse = true;
+  s.patch([el("eye", 1)]);
+  assert.equal(await s.flush(io), false);
+  assert.equal(s.onBar("eye"), false);
+  bar.refuse = false;
+  bar.log.length = 0;
+  assert.equal(await s.flush(io), true);
+  assert.deepEqual(bar.log, ["clear all", "draw stage,eye"]);
+  assert.equal(bar.held.get("eye"), JSON.stringify(el("eye", 1)));
+});
+
+test("screen: a refused clear leaves no stale element behind", async () => {
+  const { bar, io } = fakeBar();
+  const s = createScreen(() => {});
+  s.show([el("stage"), el("panel"), el("sprite")]);
+  await s.flush(io);
+  bar.held.delete("panel"); // the bar lost one of ours, so clearing it is refused as a whole
+  s.show([el("stage")]);
+  assert.equal(await s.flush(io), false);
+  assert.equal(await s.flush(io), true);
+  assert.deepEqual([...bar.held.keys()], ["stage"]);
+});
+
+test("screen: probe notices a takeover that ended while nothing changed", async () => {
+  const { bar, io } = fakeBar();
+  const s = createScreen(() => {});
+  assert.equal(await s.probe(io), true); // nothing drawn yet: nothing to check
+  s.show([el("stage")]);
+  await s.flush(io);
+  assert.equal(await s.probe(io), true);
+  bar.held.clear(); // another app took the screen and let go: ours are gone, and nothing told us
+  assert.equal(await s.probe(io), false);
+  assert.equal(await s.flush(io), true);
+  assert.deepEqual([...bar.held.keys()], ["stage"]);
+});
+
+test("screen: keeps redrawing while the screen is taken, then recovers", async () => {
+  const { bar, io } = fakeBar();
+  const s = createScreen(() => {});
+  s.show([el("stage")]);
+  await s.flush(io);
+  bar.refuse = true;
+  s.patch([el("eye")]);
+  for (let i = 0; i < 3; i++) assert.equal(await s.flush(io), false);
+  bar.refuse = false;
+  assert.equal(await s.flush(io), true);
+  assert.deepEqual([...bar.held.keys()].sort(), ["eye", "stage"]);
+});
+
+test("screen: resend redraws an unchanged element, and reports it drawn", async () => {
+  const { bar, io } = fakeBar();
+  const drawn: string[][] = [];
+  const s = createScreen((ids) => drawn.push(ids));
+  s.show([el("stage"), el("meter")]);
+  await s.flush(io);
+  s.resend("meter");
+  s.show([el("stage"), el("meter")]);
+  await s.flush(io);
+  assert.deepEqual(bar.log, ["draw stage,meter", "draw meter"]);
+  assert.deepEqual(drawn, [["stage", "meter"], ["meter"]]);
+});
+
+test("screen: a change made while a draw is in flight is sent next", async () => {
+  const { bar, io } = fakeBar();
+  const s = createScreen(() => {});
+  s.show([el("eye", 0)]);
+  const first = s.flush(io);
+  s.patch([el("eye", 1)]); // before the request resolves
+  await first;
+  await s.flush(io);
+  assert.equal(bar.held.get("eye"), JSON.stringify(el("eye", 1)));
 });
