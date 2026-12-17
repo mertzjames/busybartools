@@ -171,13 +171,13 @@ test("the mockup runs the same logic as the app, every day of 2027 and 2028, aro
 function rig(clock: () => string) {
   const log: string[] = [];
   const device: ShowDevice = {
-    async DisplayDraw(p) {
+    async displayDraw(p) {
       for (const e of p.elements) log.push(e.type === "animation" ? `anim ${e.path}` : `text ${e.id} ${e.opacity}`);
     },
-    async DisplayClear() {
+    async displayClear() {
       log.push("clear");
     },
-    async TimeGet() {
+    async timeGet() {
       return { timestamp: clock() };
     },
   };

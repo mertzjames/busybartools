@@ -18,7 +18,7 @@ const FADE_STEPS = [34, 67, 100];
 const FADE_STEP_MS = 150;
 const TEXT_IDS = ["t0", "t1"];
 
-type Element = Parameters<typeof device.DisplayDraw>[0]["elements"][number];
+type Element = Parameters<typeof device.displayDraw>[0]["elements"][number];
 
 const report = (err: unknown) => console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
 
@@ -33,7 +33,7 @@ function main(): void {
 
   const queue = createDrawQueue(report);
   const draw = (slot: string, elements: Element[]) =>
-    queue.send(slot, () => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements }));
+    queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
   function later(ms: number, fn: () => void): void {
     const mine = token;
@@ -52,7 +52,7 @@ function main(): void {
   function withTime(fn: (t: LocalTime) => void): void {
     const mine = token;
     queue.send("time", async () => {
-      const info = await device.TimeGet();
+      const info = await device.timeGet();
       if (mine !== token || stopped) return;
       const t = parseLocal(info.timestamp);
       if (!t) throw new Error(`unexpected timestamp ${info.timestamp}`);
@@ -68,7 +68,7 @@ function main(): void {
   function clearText(): void {
     if (!textIds.length) return;
     const ids = textIds;
-    queue.send("clear-text", () => device.DisplayClear({ application_name: APP, element_ids: ids }));
+    queue.send("clear-text", () => device.displayClear({ application_name: APP, element_ids: ids }));
     textIds = [];
   }
 
@@ -155,7 +155,7 @@ function main(): void {
     token++;
     clearTimers();
     queue.stop();
-    void device.DisplayClear({ application_name: APP }).catch(report);
+    void device.displayClear({ application_name: APP }).catch(report);
     // The listener is the last handle: unbind after this callback returns.
     setTimeout(unbind, 0);
   });

@@ -180,9 +180,9 @@ async function runShow(timestamp: string, steps: (t: LocalTime) => Step[], ms: n
   const drawn: ShowElement[] = [];
   try {
     const device: ShowDevice = {
-      async DisplayDraw(p) { drawn.push(...p.elements); },
-      async DisplayClear() {},
-      async TimeGet() { return { timestamp }; },
+      async displayDraw(p) { drawn.push(...p.elements); },
+      async displayClear() {},
+      async timeGet() { return { timestamp }; },
     };
     const show = createShow({ app: "test", device, fonts: FONTS, scenes: SHOW.scenes, cards: cardsFor(view),
       report: (e) => { throw e; }, steps });

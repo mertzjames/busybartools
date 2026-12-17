@@ -93,7 +93,7 @@ test("settings.json matches the app, and bad or missing settings fall back to Ma
   assert.equal(field.default, DEFAULT_GREETING);
   assert.deepEqual(field.options.map((o: { value: string }) => o.value), [...GREETINGS]);
   const read = async (get: () => Promise<{ version: number; values: Record<string, unknown> }>) => {
-    const s = await loadSettings({ AppsSettingsGet: get }, "x", SETTINGS_VERSION, { greeting: DEFAULT_GREETING as string });
+    const s = await loadSettings({ appsSettingsGet: get }, "x", SETTINGS_VERSION, { greeting: DEFAULT_GREETING as string });
     return enumValue(s.greeting, GREETINGS, DEFAULT_GREETING);
   };
   assert.equal(await read(async () => ({ version: 1, values: { greeting: "korean" } })), "korean");
@@ -223,11 +223,11 @@ test("the show runner opens the festival with the year's zodiac scene, then the 
   try {
     const log: string[] = [];
     const device: ShowDevice = {
-      async DisplayDraw(p) {
+      async displayDraw(p) {
         for (const e of p.elements) log.push(e.type === "animation" ? `anim ${e.path}` : `text ${e.id}`);
       },
-      async DisplayClear() {},
-      async TimeGet() {
+      async displayClear() {},
+      async timeGet() {
         return { timestamp: "2027-02-06T08:00:00-05:00" };
       },
     };

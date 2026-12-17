@@ -46,7 +46,7 @@ test("location estimated from the time zone lands within about half an hour", ()
 
 function device(doc: unknown, fail = false): SettingsDevice {
   return {
-    async AppsSettingsGet() {
+    async appsSettingsGet() {
       if (fail) throw new Error("offline");
       return doc as { version: number; values: Record<string, unknown> };
     },

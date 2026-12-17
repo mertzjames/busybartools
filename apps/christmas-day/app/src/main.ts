@@ -16,7 +16,7 @@ const FADE_STEPS = [34, 67, 100];
 const FADE_STEP_MS = 150;
 
 type Step = { kind: "scene"; i: number } | { kind: "clock" };
-type Element = Parameters<typeof device.DisplayDraw>[0]["elements"][number];
+type Element = Parameters<typeof device.displayDraw>[0]["elements"][number];
 
 const STEPS: Step[] = [];
 for (let i = 0; i < SHOW.scenes.length; i++) {
@@ -36,7 +36,7 @@ function main(): void {
   // one request at a time; a newer draw for the same slot replaces an unsent one
   const queue = createDrawQueue(report);
   const draw = (slot: string, elements: Element[]) =>
-    queue.send(slot, () => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements }));
+    queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
   function later(ms: number, fn: () => void): void {
     const mine = token;
@@ -71,7 +71,7 @@ function main(): void {
     const scene = SHOW.scenes[i];
     draw("stage", [stage(scene.path, false)]);
     if (textOnScreen) {
-      queue.send("clear-text", () => device.DisplayClear({ application_name: APP, element_ids: ["text"] }));
+      queue.send("clear-text", () => device.displayClear({ application_name: APP, element_ids: ["text"] }));
       textOnScreen = false;
     }
     later(scene.ms, advance);
@@ -82,7 +82,7 @@ function main(): void {
     const mine = token;
     draw("stage", [stage(clock.path, true)]);
     queue.send("time", async () => {
-      const info = await device.TimeGet();
+      const info = await device.timeGet();
       if (mine !== token || stopped) return;
       const wall = parseWallClock(info.timestamp);
       if (!wall) throw new Error(`unexpected timestamp ${info.timestamp}`);
@@ -127,7 +127,7 @@ function main(): void {
     token++;
     clearTimers();
     queue.stop();
-    void device.DisplayClear({ application_name: APP }).catch(report);
+    void device.displayClear({ application_name: APP }).catch(report);
     // The listener is the last handle: unbind after this callback returns.
     setTimeout(unbind, 0);
   });
