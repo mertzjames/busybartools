@@ -210,3 +210,26 @@ failure and probes for silent losses, so the queue's hook would only duplicate i
 **Verified on the dev bar (firmware 1.6.2):** a 5 s takeover by a priority-60 test app in the forest, and another in
 the journal with two pages browsed while the screen was held, both redrew within about 2 s, the journal on the page
 browsed to. Back left the journal, and Back again quit to the bar's launcher.
+
+## D14: No special handling for On Call
+
+*2026-12-17*
+
+**Decision:** Critter Quest does nothing special for On Call. It relies on the journal being saved whenever it
+changes: when a creature appears (encounters and pity) and when one is caught or gets away.
+
+**Why:** Starting On Call (`PUT /api/busy/snapshot` with theme `on_call`) stops the running app at once, with no
+event first, so no app code can run. Tested twice on the dev bar (firmware 1.6.2, API 29.1.0):
+- the bar showed ON CALL, and `/api/apps/running` reported no app;
+- launching the app during the call was refused with 409 "not started due to low priority";
+- when the call ended, the bar restarted Critter Quest by itself within 5 s, the second time with no launch attempt
+  and an empty app queue;
+- the saved journal was unchanged, and the restarted app showed the same counts and responded to input.
+
+A call costs only the creature on screen when it starts. Its sighting and the pity counter were already saved.
+The whistle cooldown is kept in memory and resets on restart, which is harmless.
+
+**Alternatives:** Saving an encounter in progress so it resumes after the call. That isn't worth the extra state for
+a creature that would have wandered off anyway. Another test elsewhere saw the bar go back to its Apps menu after a
+call instead of restarting the app. That was not reproduced here. If it happens, the journal is still safe and the
+player relaunches the game.
