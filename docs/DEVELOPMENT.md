@@ -309,6 +309,13 @@ Guidelines from building the first app:
   per-request abort pipeline of `BusyBar`, which the firmware can't honour anyway.
 - A failed request rejects with a `FetchError` carrying the bar's message and `status`. A draw gets 409 "Not drawn
   due to low priority" while a higher-priority app holds the screen, and the app's elements are gone once it lets go.
+- **Held display ([R16](DECISIONS.md)).** Pass `onHeld` to the kit's `createDrawQueue`. On a 409 the queue logs once,
+  drops its pending jobs and calls `onHeld`. Forget what you think is on screen, then redraw the current step after
+  `HELD_RETRY_MS`. That redraw is the probe: while the display is still held it is refused and `onHeld` runs again.
+  The show runner (`createShow`) does all of this itself.
+- **On Call stops the app.** On firmware 1.6.2, an ON CALL or BUSY session (`PUT /api/busy/snapshot`) makes the
+  firmware stop the running JS app with no event first, and the bar returns to its Apps menu afterwards. An app can't
+  delay or survive it. It must start cleanly from its settings and the bar's clock when launched again.
 - Every draw is an HTTP request to the bar's own web server, handled one at a time.
 - Keep one request in flight, send only what changed, and work on human time scales.
 

@@ -74,20 +74,27 @@ test("nextOccurrence: before, on, during a span, after, across the year", () => 
 
 function fakeDevice(iso: () => string) {
   const log: string[] = [];
+  const bar = { held: false }; // true: a higher-priority app holds the display, so draws and clears get 409
+  const refuse = (what: string) => {
+    log.push(`refused ${what}`);
+    throw Object.assign(new Error("Not drawn due to low priority"), { status: 409 });
+  };
   const device: ShowDevice = {
     async displayDraw(p) {
+      if (bar.held) refuse("draw");
       for (const e of p.elements) {
         log.push(e.type === "animation" ? `anim ${e.path} loop=${e.loop}` : `text ${e.id} op=${e.opacity}`);
       }
     },
     async displayClear(p) {
+      if (bar.held) refuse("clear");
       log.push(`clear ${p.element_ids ? p.element_ids.join(",") : "all"}`);
     },
     async timeGet() {
       return { timestamp: iso() };
     },
   };
-  return { device, log };
+  return { device, log, bar };
 }
 
 const FONT = { height: 1, gap: 1, glyphs: Object.fromEntries("0123456789: ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((c) => [c, ["#"]])) };
@@ -187,6 +194,60 @@ test("show runner: unchanged lines don't fade again on the next page; start(from
     await flush(150);
     await flush(150);
     assert.deepEqual(log.splice(0).filter((l) => l.startsWith("text")), ["text text1 op=34", "text text1 op=67", "text text1 op=100"]);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("show runner: a higher-priority app holds the display, then lets go", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const { device, log, bar } = fakeDevice(() => "2026-12-26T10:00:00-05:00");
+    const reports: string[] = [];
+    const show = createShow({
+      app: "test", device, fonts: { f: FONT }, report: (e) => reports.push(String(e)),
+      scenes: [{ path: "animations/a.anim", ms: 1000 }],
+      cards: {
+        count: {
+          path: "animations/bg.anim",
+          pages: () => [
+            { ms: 2000, lines: [{ spec: SPEC, text: () => "UMOJA" }] },
+            { ms: 60000, lines: [{ spec: SPEC, text: () => "UMOJA" }, { spec: SPEC, text: () => "DAY 1" }] },
+          ],
+        },
+      },
+      steps: () => [{ kind: "scene", scene: 0 }, { kind: "card", card: "count" }],
+    });
+    show.start(1);
+    for (let i = 0; i < 4; i++) await flush(0);
+    await flush(150);
+    await flush(150);
+    log.splice(0);
+    bar.held = true; // e.g. another app draws at priority 60: the bar drops our elements
+    await flush(1700); // page 2 starts: its first draw is refused, and nothing else is sent
+    await flush(0);
+    assert.deepEqual(log.splice(0), ["refused draw"]);
+    for (let i = 0; i < 3; i++) { // one probe every 3 s while held
+      await flush(3000);
+      await flush(0);
+      assert.deepEqual(log.splice(0), ["refused draw"]);
+    }
+    bar.held = false;
+    await flush(3000); // the probe is accepted: the card replays in full, both lines fading in again
+    for (let i = 0; i < 4; i++) await flush(0);
+    await flush(150);
+    await flush(150);
+    await flush(2000);
+    await flush(150);
+    await flush(150);
+    const after = log.splice(0);
+    assert.equal(after[0], "anim animations/bg.anim loop=true");
+    assert.ok(after.includes("text text0 op=34") && after.includes("text text1 op=100"), after.join(" | "));
+    assert.ok(!after.some((l) => l.startsWith("clear")), "nothing to clear: the bar dropped our elements");
+    assert.deepEqual(reports, [
+      "a higher-priority app holds the display: waiting for it",
+      "the display is free again: redrawing",
+    ]);
   } finally {
     mock.timers.reset();
   }

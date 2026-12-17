@@ -8,7 +8,7 @@
 
 import { device } from "@shared/device";
 import { browse, cardLines, cycleSteps, dateLabel, msUntilCardChange, type Line, type Step } from "@shared/advent";
-import { addSeconds, createDrawQueue, parseLocal, textBitmap, type Font, type LocalTime } from "@shared/kit";
+import { addSeconds, createDrawQueue, HELD_RETRY_MS, parseLocal, textBitmap, type Font, type LocalTime } from "@shared/kit";
 import { FONTS, SHOW } from "@shared/generated/show";
 import manifest from "./appmeta/manifest.json";
 
@@ -31,7 +31,7 @@ function main(): void {
   let view: number | null = null; // browsed day, or null to follow today
   let now: LocalTime | null = null; // the last time read from the bar
 
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: Element[]) =>
     queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
@@ -59,6 +59,17 @@ function main(): void {
       now = t;
       fn(t);
     });
+  }
+
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and replay the loop from today's door later; while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    textIds = [];
+    later(HELD_RETRY_MS, restart);
   }
 
   function stage(path: string, loop: boolean): void {
