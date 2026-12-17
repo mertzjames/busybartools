@@ -5,7 +5,7 @@
 // jobs for different slots run in order. One failed request is reported and never stops the queue.
 //
 //   const q = createDrawQueue((err) => console.error(`${APP}: ${err}`));
-//   q.send("stage", () => device.DisplayDraw({ application_name: APP, priority: 50, elements: [...] }));
+//   q.send("stage", () => device.displayDraw({ application_name: APP, priority: 50, elements: [...] }));
 //   q.stop();   // on quit: drop pending work
 
 export interface DrawQueue {

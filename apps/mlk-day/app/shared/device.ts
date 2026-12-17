@@ -1,4 +1,4 @@
-import { BusyBar } from "@busy-app/busy-lib";
+import { createDevice } from "./vendor/busybar/device.ts";
 
-/** Shared device client. */
-export const device = new BusyBar({ addr: __BUSY_ADDR__ });
+/** The bar this app runs on (busy-lib's BusyBarAppClient; see vendor/busybar/device.ts). */
+export const device = createDevice(__BUSY_ADDR__);
