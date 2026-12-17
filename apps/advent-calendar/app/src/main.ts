@@ -26,7 +26,8 @@ function main(): void {
   let stopped = false;
   let token = 0; // bumps on every restart, so stale timers and responses do nothing
   let timers: ReturnType<typeof setTimeout>[] = [];
-  let textOnScreen = false;
+  // text ids drawn and not yet cleared: firmware 1.6.2 rejects a whole clear if any id it names isn't on screen
+  let textIds: string[] = [];
   let view: number | null = null; // browsed day, or null to follow today
   let now: LocalTime | null = null; // the last time read from the bar
 
@@ -65,9 +66,10 @@ function main(): void {
   }
 
   function clearText(): void {
-    if (!textOnScreen) return;
-    queue.send("clear-text", () => device.DisplayClear({ application_name: APP, element_ids: TEXT_IDS }));
-    textOnScreen = false;
+    if (!textIds.length) return;
+    const ids = textIds;
+    queue.send("clear-text", () => device.DisplayClear({ application_name: APP, element_ids: ids }));
+    textIds = [];
   }
 
   /** Draws up to two lines of live text, fading in with three opacity steps. */
@@ -82,9 +84,11 @@ function main(): void {
         draw("text", bitmaps.map((b, i) => ({
           id: TEXT_IDS[i], type: "xpmbitmap", data: b.data, x: b.x, y: b.y, opacity, z_index: 2,
         }) as Element));
+        // record ids as they are queued (a restart can cancel a pending fade step); a redraw with fewer lines
+        // leaves the old ones up, so keep every id drawn since the last clear
+        for (const id of TEXT_IDS.slice(0, bitmaps.length)) if (textIds.indexOf(id) < 0) textIds.push(id);
       });
     });
-    textOnScreen = true;
   }
 
   function playStep(steps: Step[], i: number): void {

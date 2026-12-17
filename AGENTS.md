@@ -126,6 +126,10 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - `device.DisplayDraw({ application_name: manifest.id, priority: 50, elements })`. Elements are keyed by `id`;
   re-sending an id replaces it.
 - Colors are `#RRGGBBAA`.
+- `DisplayClear({ element_ids })` fails as a whole (HTTP 400) on firmware 1.6.2 if any id isn't on screen. Clear
+  only ids you have drawn.
+- busy-lib reports every HTTP error on the bar as `TypeError: Expected a function`. To see the real error, dump the
+  bar's log (`POST /api/log_dump`, then `GET /api/storage/read?path=…`), or repeat the call with a raw `fetch`.
 - Built-in fonts are ASCII-only (`tiny`, `small`, `normal`, `bold`, `large`, `extra_large`). For styled or custom
   text, render an `xpmbitmap` (at most 32 colors, within 72×16).
 
