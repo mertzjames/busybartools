@@ -32,7 +32,7 @@ tools/new-app.sh <folder> --id <id> --name "<Name>" --description "<one line>"  
 ```
 apps/<folder>/            one self-contained app (see "App convention")
 lib/python/busybar/       shared render kit (Python): canvas, fx, party, font, sprite, showbuild, anim, preview
-lib/ts/busybar/           shared TypeScript: xpmtext, walltime, drawqueue, holidays, showrunner, settings, sun
+lib/ts/busybar/           shared TypeScript: device, xpmtext, walltime, drawqueue, holidays, showrunner, settings, sun
                           (edit here; tools/vendor-kit.sh copies it into each app's app/shared/vendor/busybar/)
 lib/tests/                kit tests; tools/check.sh runs them first
 tools/                    shared scripts: check, deploy, release, new-app, screens, vendor-kit, catalog, lib.sh
@@ -105,6 +105,9 @@ Never write any of these into files, docs, test fixtures, commit messages or PR 
   `fetch` exists. Quit by clearing every timer and unbinding. Call `setTimeout(unbind, 0)`, never `unbind()` inside
   its own handler.
 - Use `short` for button taps, not `press`. The encoder sends `delta` ±1.
+- Its parser rejects an arrow with one bare parameter as a property value inside a parenthesized object literal:
+  `({ text: t => … })`. The minifier drops the parentheses you write, so use `text: function (t) { … }` there
+  (docs/DECISIONS.md R13). With `jerry` installed, `tools/check.sh` catches it.
 
 **Every `.ts` file under `app/src/` becomes its own script entry.** `main.js` then begins with an ES `import` and the
 firmware can't run it. Put helpers and generated data in `app/shared/` and import them as `@shared/...`. After
@@ -120,8 +123,12 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - Width and height are at most 255. Use one section per file, and bake colors in.
 
 **Draw API.**
-- `device.DisplayDraw({ application_name: manifest.id, priority: 50, elements })`. Elements are keyed by `id`;
+- `device` comes from `@shared/device`, which calls `createDevice` from the kit (`lib/ts/busybar/device.ts`, busy-lib's
+  `BusyBarAppClient`). Use its camelCase methods; busy-lib 1.x has no `DisplayDraw`.
+- `device.displayDraw({ application_name: manifest.id, priority: 50, elements })`. Elements are keyed by `id`;
   re-sending an id replaces it.
+- A failed request rejects with the bar's own message. A draw gets 409 "Not drawn due to low priority" while a
+  higher-priority app holds the screen, and the bar drops the app's elements: redraw when it lets go.
 - Colors are `#RRGGBBAA`.
 - Built-in fonts are ASCII-only (`tiny`, `small`, `normal`, `bold`, `large`, `extra_large`). For styled or custom
   text, render an `xpmbitmap` (at most 32 colors, within 72×16).
@@ -135,7 +142,7 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - Don't log in tight loops.
 
 **Time.**
-- `device.TimeGet()` returns the bar's local ISO timestamp with offset. Read the wall-clock fields directly; don't
+- `device.timeGet()` returns the bar's local ISO timestamp with offset. Read the wall-clock fields directly; don't
   use JS `Date` local-time methods.
 - In Python, round halves up (`floor(v + 0.5)`) in anything compared with JS `Math.round`.
 

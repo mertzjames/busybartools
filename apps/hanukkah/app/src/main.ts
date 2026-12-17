@@ -36,7 +36,7 @@ const report = (err: unknown) => console.error(`${manifest.id}: ${err instanceof
 async function loadSky(): Promise<Sky> {
   const [settings, offset] = await Promise.all([
     loadSettings(device, manifest.id, SETTINGS_VERSION, SETTINGS_DEFAULTS, report),
-    device.TimeGet().then((info) => offsetMinutes(info.timestamp), (err: unknown) => {
+    device.timeGet().then((info) => offsetMinutes(info.timestamp), (err: unknown) => {
       report(err);
       return null;
     }),

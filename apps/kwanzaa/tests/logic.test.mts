@@ -108,7 +108,7 @@ test("settings.json declares the candle order the app reads", () => {
 
 test("the candle order setting: stored values, and every failure falls back to the default", async () => {
   const dev = (doc: unknown, fail = false): SettingsDevice => ({
-    async AppsSettingsGet() {
+    async appsSettingsGet() {
       if (fail) throw new Error("offline");
       return doc as { version: number; values: Record<string, unknown> };
     },
@@ -144,11 +144,11 @@ test("runner: Dec 31 plays kinara_6, then the clock card", async () => {
   try {
     const log: string[] = [];
     const device: ShowDevice = {
-      async DisplayDraw(p) {
+      async displayDraw(p) {
         for (const e of p.elements) log.push(e.type === "animation" ? `anim ${e.path}` : `text ${e.id}`);
       },
-      async DisplayClear() {},
-      async TimeGet() {
+      async displayClear() {},
+      async timeGet() {
         return { timestamp: "2026-12-31T18:05:00-05:00" };
       },
     };

@@ -2,7 +2,7 @@
 //
 // A BUSY app can ship `app/src/appmeta/settings.json` (fields of type enum, boolean, integer, string, color, time,
 // geolocation, group). The firmware shows them under Apps → <app> → Setup on the bar (enum, boolean and integer can be
-// edited there; the others only in the bar's web interface) and the app reads them with `AppsSettingsGet` when it
+// edited there; the others only in the bar's web interface) and the app reads them with `appsSettingsGet` when it
 // starts. Changes apply the next time the app starts.
 //
 //   const s = await loadSettings(device, manifest.id, SETTINGS_VERSION, { sundown: "auto", location: null });
@@ -12,8 +12,9 @@
 
 import type { GeoPoint } from "./sun.ts";
 
+/** The part of the device client (device.ts) settings use. Structural, so tests can pass a fake. */
 export interface SettingsDevice {
-  AppsSettingsGet(params: { app_id: string }): Promise<{ version: number; values: { [key: string]: unknown } }>;
+  appsSettingsGet(params: { app_id: string }): Promise<{ version: number; values: { [key: string]: unknown } }>;
 }
 
 /**
@@ -25,7 +26,7 @@ export async function loadSettings<T extends Record<string, unknown>>(
 ): Promise<T> {
   const out = { ...defaults };
   try {
-    const doc = await device.AppsSettingsGet({ app_id: appId });
+    const doc = await device.appsSettingsGet({ app_id: appId });
     if (!doc || doc.version !== version || typeof doc.values !== "object" || doc.values === null) return out;
     for (const key of Object.keys(defaults) as (keyof T & string)[]) {
       const v = doc.values[key];
