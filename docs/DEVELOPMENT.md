@@ -313,9 +313,7 @@ Guidelines from building the first app:
   drops its pending jobs and calls `onHeld`. Forget what you think is on screen, then redraw the current step after
   `HELD_RETRY_MS`. That redraw is the probe: while the display is still held it is refused and `onHeld` runs again.
   The show runner (`createShow`) does all of this itself.
-- **On Call stops the app.** On firmware 1.6.2, an ON CALL or BUSY session (`PUT /api/busy/snapshot`) makes the
-  firmware stop the running JS app with no event first, and the bar returns to its Apps menu afterwards. An app can't
-  delay or survive it. It must start cleanly from its settings and the bar's clock when launched again.
+- **On Call** needs no app code: with the current BUSY update the bar handles it itself.
 - Every draw is an HTTP request to the bar's own web server, handled one at a time.
 - Keep one request in flight, send only what changed, and work on human time scales.
 

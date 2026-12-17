@@ -338,7 +338,7 @@ real error, which is the problem.
 
 ---
 
-## R16 — Recover when a higher-priority app holds the display; On Call stops the app
+## R16 — Recover when a higher-priority app holds the display
 *2026-12-17* (R15 is Weather Clock's, in its own PR.)
 
 **Decision:**
@@ -353,11 +353,8 @@ real error, which is the problem.
   repeats, at one request every 3 s.
 - `createShow` does this for every show-runner app. Advent Calendar, Christmas Day, New Year's Eve and Wizarding
   Thanksgiving do it in their own loops. Wizarding Thanksgiving's hand-written queue is replaced by the kit's.
-- On Call is handled by the firmware, not the apps. On firmware 1.6.2 an ON CALL session (`PUT /api/busy/snapshot`
-  with the `on_call` theme, as the BUSY desktop app sends during a call), like any BUSY session, stops the running JS
-  app with no event first, shows ON CALL, and returns to the Apps menu when it ends. The apps already start cleanly
-  from their settings and the bar's clock, so launching one again after a call just works. Bringing it back
-  automatically needs a helper outside the app (`tools/oncall.sh`, in its own PR).
+- On Call needs nothing from the apps. With the current BUSY update the bar handles an ON CALL session itself, so
+  the apps carry no On Call code and the `tools/oncall.sh` helper (#45) was dropped.
 
 **Why:** On firmware 1.6.2 a higher-priority draw (another app, a script, a home-automation integration) makes the
 bar refuse the running app's draws and drop its elements. Before this change the apps logged an error for every

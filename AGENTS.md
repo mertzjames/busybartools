@@ -130,8 +130,7 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - A failed request rejects with the bar's own message. A draw gets 409 "Not drawn due to low priority" while a
   higher-priority app holds the screen, and the bar drops the app's elements. Create the draw queue with
   `createDrawQueue(report, { onHeld })` and redraw everything after `HELD_RETRY_MS` (R16). `createShow` already does.
-- On Call (and any BUSY session) stops the running app on firmware 1.6.2, with no event first. Apps must start cleanly
-  when launched again.
+- On Call needs no app code: the bar handles it with the current BUSY update (R16).
 - Colors are `#RRGGBBAA`.
 - `displayClear({ element_ids })` fails as a whole (HTTP 400) on firmware 1.6.2 if any id isn't on screen. Clear
   only ids you have drawn.
