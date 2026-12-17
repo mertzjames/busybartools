@@ -246,6 +246,10 @@ the default, so a show never fails to start because of settings.
   `screenshots/` (72×16 PNGs captured from a bar with `tools/screens.py --raw`). The catalog only reads files
   inside `subdir`. `tools/catalog.py` checks an app at a commit against the catalog's rules, can build `app/` alone
   the way the catalog does, and prints the catalog manifest.
+- **The holiday apps go in the Clocks category.** The catalog has no holiday or seasonal category. Each app shows the
+  time, the date and a countdown to its holiday between scenes, so Clocks describes what it does all year. (Art was
+  the first draft for Advent Calendar and Hanukkah, and was changed before either was published.) `tools/catalog.py`
+  defaults to `clocks`. A category is fixed once an app's first version is published.
 - **Wizarding Thanksgiving stays out of the catalog** and keeps its `wizard.thanksgiving` ID. Its scenes lean on a
   well-known book series (a sorting hat, "Expecto", house colors, a quoted speech), and the catalog's terms reject
   apps that infringe third-party rights. It stays available from GitHub Releases.
@@ -267,6 +271,31 @@ the default, so a show never fails to start because of settings.
 - Pointing `subdir` at `apps/<app>` so the README could be the description. Rejected: the build needs
   `package.json` at the `subdir` root, and the READMEs are written for developers (with tables and code, which the
   catalog's Markdown subset rejects).
+
+---
+
+## R13 — Work around a JerryScript parser bug, and parse builds with JerryScript in `tools/check.sh`
+*2026-11-28*
+
+**Decision:**
+- Inside an object literal wrapped in parentheses, a property whose value is an arrow function with one bare
+  parameter fails to parse on the bar's JavaScript engine: `({x: u => n})` is a syntax error, while
+  `({x: (u) => n})`, `{x: u => n}` and `({x: function (u) { return n; }})` all parse. The build minifies
+  `(t: LocalTime) => …` to `t=>…` and `.map((p) => ({ … }))` keeps its parentheses, so this can't be avoided in
+  the source with parentheses. Where such a property is needed, use a `function` expression, or return the object
+  from a `function` with a `return` statement.
+- `tools/check.sh` parses each app's built `scripts/main.js` with `jerry --parse-only` when `jerry` is installed
+  (`brew install jerryscript`), and fails if it doesn't parse. Without `jerry` the step is skipped, so CI is
+  unchanged.
+
+**Why:** Thirteen holiday apps (every show-runner app without settings) showed only "Syntax error" on the bar,
+although `tsc` and the build passed. Their cards built each line's text with `text: (t) => …` inside
+`page.lines.map((line, k) => ({ … }))`. JerryScript 3.0 on a Mac reproduces the error exactly. The apps with settings
+build their cards differently, so they never hit it.
+
+**Alternatives:**
+- Turn off minification. Rejected: `busy-cli build` owns the build configuration, and the catalog builds with it.
+- Install JerryScript in CI. Deferred: there's no package for Ubuntu, so CI would have to build it from source.
 
 ---
 

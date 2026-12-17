@@ -60,7 +60,8 @@ The repo-root `LICENSE` (MIT) covers every app.
    ```
 
    It refuses a commit that isn't on `origin/main`. Pass `--sha <commit>` to pin an older `main` commit, and
-   `--category` to choose something other than `art`. The category is fixed by the first published version.
+   `--category` to choose something other than `clocks` (the holiday apps all use Clocks). The category is fixed by
+   the first published version.
 6. **Open the catalog PR** from your fork of `busy-app/busy-apps-catalog`, changing only that one file.
    - Title: `Add <Name> (<app-id>) <version>`, or `Update <Name> (<app-id>) to <version>`.
    - Fill in the template's author checklist yourself. Only tick what's true: you tested the app on a bar, and you
