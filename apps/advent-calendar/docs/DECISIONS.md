@@ -149,3 +149,26 @@ shows only this loop. Submitting now lets review start before the first door ope
 
 **Alternatives:** Setting the bar's clock to December, or adding a preview mode that opens any door on any date.
 Both would have delayed submission past December 1.
+
+---
+
+## D14 — Clear only the text that is on screen; real doors in the screenshots (1.1.1)
+*2026-12-17*
+
+**Decision:**
+- The app remembers which text elements it has drawn since the last clear (`t0`, or `t0` and `t1`), and clears
+  only those. It used to clear both ids every time.
+- Version 1.1.1 replaces the catalog screenshots with frames captured on a bar on December 17. They show a real door
+  (`DEC 17`), six vignettes (candles, polar bear, snowman, cookies, stockings, carolers) and the live
+  `8 DAYS` / `TO CHRISTMAS` card, with the Winter Night cabin last for the months before Advent. The cover is the
+  Advent wreath with all four candles lit. This closes the follow-up in D13.
+
+**Why:** On firmware 1.6.2 (API 29.1.0), `DELETE /api/display/draw` rejects the whole request with
+`400 one of element_ids is non-existent` when any id it names isn't on screen. The door draws one line (`t0`), so
+clearing `t0` and `t1` as the vignette started was rejected, and `DEC 17` stayed over the whole vignette. Earlier
+firmware ignored missing ids. The failure was hard to see: busy-lib's error handler calls `Response.clone()`, which
+the bar's runtime lacks, so every HTTP error surfaces as `TypeError: Expected a function`. The bar's log
+(`POST /api/log_dump`, then `GET /api/storage/read`) showed that error once per loop. A raw `fetch` showed the real 400.
+
+**Alternatives:** Clearing everything and redrawing the stage. Rejected: it restarts the vignette's animation.
+Sending one clear per id and ignoring failures. Rejected: it doubles the requests and still logs an error per loop.
