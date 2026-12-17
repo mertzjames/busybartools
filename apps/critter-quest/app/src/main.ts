@@ -41,10 +41,11 @@ const GOLD = "#FFC83AFF";
 const SOFT = "#A9C2ADFF";
 const RED = "#FF7A5CFF";
 
-type Element = Parameters<typeof device.DisplayDraw>[0]["elements"][number];
+type Element = Parameters<typeof device.displayDraw>[0]["elements"][number];
 type Mode = "ambient" | "rustle" | "intro" | "net" | "stalk" | "verdict" | "result" | "journal";
 
-const report = (err: unknown) => console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
+const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+const report = (err: unknown) => console.error(`${APP}: ${errorText(err)}`);
 const rng = Math.random;
 
 function main(): void {
@@ -74,8 +75,8 @@ function main(): void {
     if (ids.indexOf("meter") >= 0) meterStart = Date.now(); // the meter restarts at frame 0 whenever it is drawn
   });
   const io: ScreenIO = {
-    draw: (els) => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements: els as unknown as Element[] }),
-    clear: (ids) => device.DisplayClear(ids ? { application_name: APP, element_ids: ids } : { application_name: APP }),
+    draw: (els) => device.displayDraw({ application_name: APP, priority: PRIORITY, elements: els as unknown as Element[] }),
+    clear: (ids) => device.displayClear(ids ? { application_name: APP, element_ids: ids } : { application_name: APP }),
   };
   let retry: ReturnType<typeof setTimeout> | null = null;
   let retryMs = RETRY_MIN_MS;
@@ -90,7 +91,7 @@ function main(): void {
         retryMs = RETRY_MIN_MS;
         return;
       }
-      if (!failing) report("screen lost or a draw refused; redrawing until the bar accepts it");
+      if (!failing) report(`screen lost (${errorText(screen.lastError)}); redrawing until the bar accepts it`);
       failing = true;
       if (retry || stopped) return;
       retry = setTimeout(() => {
@@ -152,7 +153,7 @@ function main(): void {
   // ---- time of day ----
   function readClock(): void {
     queue.send("time", async () => {
-      const info = await device.TimeGet();
+      const info = await device.timeGet();
       const t = parseLocal(info.timestamp);
       if (!t) return;
       const next = dayPart(t.hour);
@@ -348,7 +349,7 @@ function main(): void {
     clearInterval(watch);
     if (retry) clearTimeout(retry);
     queue.stop();
-    void device.DisplayClear({ application_name: APP }).catch(report);
+    void device.displayClear({ application_name: APP }).catch(report);
     setTimeout(unbind, 0); // the listener is the last handle: unbind after this callback returns
   }
 

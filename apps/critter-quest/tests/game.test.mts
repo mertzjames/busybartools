@@ -257,15 +257,15 @@ function fakeBar() {
   const io: ScreenIO = {
     async draw(els) {
       log.push("draw " + els.map((e) => e.id).join(","));
-      if (bar.refuse) throw new TypeError("Expected a function"); // what busy-lib throws for any HTTP error
+      if (bar.refuse) throw new Error("Not drawn due to low priority"); // the bar's 409 during a takeover
       for (const e of els) held.set(e.id, JSON.stringify(e));
     },
     async clear(ids) {
       log.push(ids ? "clear " + ids.join(",") : "clear all");
-      if (bar.refuse) throw new TypeError("Expected a function");
+      if (bar.refuse) throw new Error("this application_name is currently not displaying anything");
       if (!ids) return void held.clear();
       // The bar refuses the whole request if any id is missing, and an empty list when it holds nothing of ours.
-      if (!held.size || ids.some((id) => !held.has(id))) throw new TypeError("Expected a function");
+      if (!held.size || ids.some((id) => !held.has(id))) throw new Error("one of element_ids is non-existent");
       for (const id of ids) held.delete(id);
     },
   };
@@ -299,6 +299,7 @@ test("screen: a failed draw is not forgotten; everything is redrawn once the bar
   s.patch([el("eye", 1)]);
   assert.equal(await s.flush(io), false);
   assert.equal(s.onBar("eye"), false);
+  assert.equal((s.lastError as Error).message, "Not drawn due to low priority");
   bar.refuse = false;
   bar.log.length = 0;
   assert.equal(await s.flush(io), true);

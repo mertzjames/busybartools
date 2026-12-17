@@ -193,3 +193,20 @@ change the game redraws within about 2 s of the screen being released, including
 **Alternatives:** Re-sending the backdrop on a timer would restart its animation visibly. Re-sending only the
 failed elements does not help when the bar has dropped all of them. Upgrading busy-lib (1.0.1 is out) could make the
 errors readable, but it affects every app and is its own change.
+
+## D13: busy-lib 1.0.1 through the kit's device client
+
+*2026-12-17*
+
+**Decision:** Critter Quest follows the repo's move to busy-lib 1.0.1 (R14): `app/shared/device.ts` is the kit's
+`createDevice(__BUSY_ADDR__)`, and the calls use the camelCase names. `screen.ts` keeps its own recovery (D12),
+not the draw queue's held-screen hook, and now keeps the last error so the log says why the screen was lost.
+
+**Why:** With busy-lib 0.21 every failure read "Expected a function". On the dev bar the log now reads "screen lost
+(Not drawn due to low priority)" during a takeover, then "screen redrawn". `screen.ts` already redraws after any
+failure and probes for silent losses, so the queue's hook would only duplicate it. The bundle dropped from 45 KB to
+22 KB.
+
+**Verified on the dev bar (firmware 1.6.2):** a 5 s takeover by a priority-60 test app in the forest, and another in
+the journal with two pages browsed while the screen was held, both redrew within about 2 s, the journal on the page
+browsed to. Back left the journal, and Back again quit to the bar's launcher.
