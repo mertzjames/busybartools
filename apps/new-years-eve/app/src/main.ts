@@ -7,7 +7,7 @@
 // Buttons: OK = skip the current scene or card, START = demo (jump to 15 s before midnight), Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, parseLocal, type LocalTime } from "@shared/kit";
+import { createDrawQueue, HELD_RETRY_MS, parseLocal, type LocalTime } from "@shared/kit";
 import {
   demoOffset, diffSeconds, effectiveAt, needsEdgeSync, planStep, secondsSinceMidnight, settleDemo,
   type Anchor, type Cursor, type Now, type Step, type StepKind,
@@ -30,7 +30,7 @@ const report = (err: unknown) => console.error(`${APP}: ${err instanceof Error ?
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function main(): void {
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   let stopped = false;
   let token = 0; // bumps on every step change so stale timers do nothing
   let timers: ReturnType<typeof setTimeout>[] = [];
@@ -51,6 +51,21 @@ function main(): void {
   function clearTimers(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
+  }
+
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and plan again later (the clock decides what shows); while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    shownStage = "";
+    shownText = "";
+    later(HELD_RETRY_MS, () => {
+      if (anchor) plan();
+      else start();
+    });
   }
 
   // --- drawing: one request in flight; a newer draw for the same slot replaces an unsent one ---
