@@ -75,15 +75,15 @@ test("nextOccurrence: before, on, during a span, after, across the year", () => 
 function fakeDevice(iso: () => string) {
   const log: string[] = [];
   const device: ShowDevice = {
-    async DisplayDraw(p) {
+    async displayDraw(p) {
       for (const e of p.elements) {
         log.push(e.type === "animation" ? `anim ${e.path} loop=${e.loop}` : `text ${e.id} op=${e.opacity}`);
       }
     },
-    async DisplayClear(p) {
+    async displayClear(p) {
       log.push(`clear ${p.element_ids ? p.element_ids.join(",") : "all"}`);
     },
-    async TimeGet() {
+    async timeGet() {
       return { timestamp: iso() };
     },
   };

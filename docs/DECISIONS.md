@@ -296,3 +296,42 @@ build their cards differently, so they never hit it.
 **Alternatives:**
 - Turn off minification. Rejected: `busy-cli build` owns the build configuration, and the catalog builds with it.
 - Install JerryScript in CI. Deferred: there's no package for Ubuntu, so CI would have to build it from source.
+
+---
+
+## R14 — busy-lib 1.x, through one device client in the kit
+*2026-12-17*
+
+**Decision:**
+- Every app moves from `@busy-app/busy-lib` `^0.21.1` to `^1.0.1`.
+- The kit gains `lib/ts/busybar/device.ts`. `createDevice(addr)` wraps busy-lib's `BusyBarAppClient`, its client
+  for apps running on the bar, and exposes only the four requests the apps make: `displayDraw`, `displayClear`,
+  `timeGet` and `appsSettingsGet`. Each app's `app/shared/device.ts` is now `createDevice(__BUSY_ADDR__)`.
+- busy-lib 1.0 renamed its methods to camelCase, so the kit's structural interfaces (`ShowDevice`,
+  `SettingsDevice`), the apps' direct calls and the test fakes are renamed to match.
+- `tools/new-app.sh` rewrites the output of `@busy-app/create-app` 0.5.0 (still the latest, still on busy-lib 0.21) to
+  the same busy-lib version and device client.
+- `device.ts` is the only kit file that imports busy-lib. The rest stays structural, so `lib/tests` runs it with
+  fakes and no npm install.
+
+**Why:**
+- busy-lib 0.21 turned every error response into the TypeError "Expected a function": its error handler calls
+  `Response.clone()`, which the bar's runtime doesn't have. On a bar, a refused draw (409 "Not drawn due to low
+  priority" while a higher-priority app holds the screen) and a clear with nothing drawn (400) logged the same
+  useless line. busy-lib 1.0 builds the error from the body it already read.
+- busy-lib 1.0's README recommends `BusyBarAppClient` for on-device apps. It skips the `/version` handshake, the
+  auth headers and the abort pipeline of `BusyBar` (the firmware can't cancel a request anyway), so each request
+  runs less JavaScript. The bundles no longer contain `clone()`, `AbortSignal`, `DOMException` or the version
+  handshake, and protobufjs (a new busy-lib dependency) is not bundled.
+
+**Verification:**
+- `tools/check.sh` passes for every app, including the JerryScript parse of each `main.js`.
+- On a bar (firmware 1.6.2, API 29.1.0): Kwanzaa (show runner, settings, live text) and New Year's Eve (its own draw
+  and time code) drew their scenes and live cards, read the bar's time, and quit with Back. With the screen held by
+  a test app at priority 60, Kwanzaa logged "Not drawn due to low priority" and "this application_name is currently
+  not displaying anything", where it used to log "Expected a function".
+- A throwaway app scaffolded with `tools/new-app.sh` built and passed `tools/check.sh`.
+
+**Alternatives:** Keeping `new BusyBar(...)` and only renaming the methods was a smaller diff, but it keeps the
+heavier per-request pipeline and puts every method in the bundle. Pinning 0.21 and catching its TypeError hides the
+real error, which is the problem.
