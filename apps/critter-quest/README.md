@@ -2,6 +2,10 @@
 
 Catch rainforest creatures that wander onto your bar, and fill your field journal.
 
+**Status: alpha (0.1.0).** It's playable, and the journal is saved on the bar, so it survives reinstalling. The
+creature facts are still placeholders, and Net Swipe's timing hasn't been adjusted for the physical buttons yet. See
+[CHANGELOG.md](app/CHANGELOG.md).
+
 The bar shows a living rainforest: drips by day, fireflies by night. Every few minutes a bush, a clump of leaves or
 the canopy starts to rustle. Something has arrived. Press the main button to meet it, then catch it:
 
@@ -29,7 +33,8 @@ or Busy (1 to 3 min). The journal is kept on the bar in the app's local storage.
 ## Install
 
 Download `io.github.mertzjames.critters-<version>.tgz` from this app's GitHub Release and upload it to your bar.
-See [Installing apps](../../docs/INSTALLING.md).
+Alpha versions (0.x) are listed as pre-releases on the Releases page. Critter Quest isn't in the BUSY Apps Catalog
+yet. See [Installing apps](../../docs/INSTALLING.md).
 
 ## Change it
 

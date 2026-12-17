@@ -233,3 +233,25 @@ The whistle cooldown is kept in memory and resets on restart, which is harmless.
 a creature that would have wandered off anyway. Another test elsewhere saw the bar go back to its Apps menu after a
 call instead of restarting the app. That was not reproduced here. If it happens, the journal is still safe and the
 player relaunches the game.
+
+## D15: First alpha as 0.1.0, a GitHub pre-release only
+
+*2026-12-17*
+
+**Decision:** The slice ships as version 0.1.0. It is published as a GitHub pre-release, because every 0.x version
+is (repo decision R17), and it is not submitted to the BUSY Apps Catalog yet. `app/CHANGELOG.md`, `app/CATALOG.md`
+and `app/screenshots/` are written now, so a later version can go to the catalog without extra work. The changelog
+and README call it an alpha and list what is known.
+
+**Why:** The game loop, the journal, screen recovery (D12) and On Call (D14) have been played and checked on a real
+bar, so it is ready for people who choose to try it. Some things are not finished:
+- the facts are unsourced placeholders (D9);
+- `METER_LAG_MS` is still 0;
+- the whistle's long press is unchecked on the physical buttons (D11).
+
+The catalog shows apps to every BUSY user, so it waits for those. A pre-release keeps the alpha off the repo's
+"latest release" link.
+
+**Alternatives:**
+- A version such as `0.1.0-alpha.1`. Rejected: the catalog accepts only `MAJOR.MINOR.PATCH`.
+- Submitting the alpha to the catalog as well. Deferred until the open items above are done.
