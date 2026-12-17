@@ -21,7 +21,11 @@ function card(name: string): Card {
       ms: page.ms,
       lines: page.lines.map((line, k) => ({
         spec: SPECS[line.style],
-        text: (t: LocalTime) => cardPages(name, t)[p]?.lines[k]?.text ?? "",
+        // A function, not an arrow: minified, an arrow here becomes `t=>…` inside `({…})`, which the bar's
+        // JavaScript engine (JerryScript) rejects as a syntax error (docs/DECISIONS.md R13).
+        text: function (t: LocalTime): string {
+          return cardPages(name, t)[p]?.lines[k]?.text ?? "";
+        },
       })),
     })),
   };
