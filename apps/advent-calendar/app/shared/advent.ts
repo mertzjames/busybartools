@@ -7,8 +7,9 @@
 //   eve        Dec 24           door + day 24 + "HH:MM / TO GO" (time left until midnight)
 //   christmas  Dec 25           door + finale + "MERRY / CHRISTMAS"
 //   post       Dec 26 - Dec 31  finale + "SEE YOU / NEXT YEAR!"
+// Every pass ends with a clock card: the time ("4:05 PM" or "16:05", per the Clock setting) over the date.
 
-import { daysUntil, pad2, secondsToMidnight, type LocalTime } from "./vendor/busybar/walltime.ts";
+import { daysUntil, formatDate, pad2, secondsToMidnight, type LocalTime } from "./vendor/busybar/walltime.ts";
 
 export type Season = "pre" | "advent" | "eve" | "christmas" | "post";
 export type Style = "date" | "head" | "sub" | "top" | "bot";
@@ -21,7 +22,19 @@ export interface Line {
 export type Step =
   | { kind: "door"; day: number }
   | { kind: "scene"; day: number } // day 1..25; 0 = the out-of-season winter scene
-  | { kind: "card" };
+  | { kind: "card" }
+  | { kind: "clock" };
+
+/** The Clock setting (app/src/appmeta/settings.json). */
+export type ClockMode = "12h" | "24h";
+export const CLOCK_MODES: ClockMode[] = ["12h", "24h"];
+export const SETTINGS_VERSION = 1;
+export const SETTINGS_DEFAULTS = { clock: "12h" as string };
+
+/** The Clock setting's value, or the default for anything unknown. */
+export function clockMode(value: unknown): ClockMode {
+  return CLOCK_MODES.indexOf(value as ClockMode) >= 0 ? (value as ClockMode) : "12h";
+}
 
 /** The day of the finale vignette. */
 export const FINALE = 25;
@@ -82,6 +95,22 @@ export function cardLines(t: LocalTime): Line[] {
   }
 }
 
+/** The clock card: "4:05 PM" (12-hour) or "16:05" (24-hour) over "THU 17 DEC". */
+export function clockLines(t: LocalTime, mode: ClockMode): Line[] {
+  const time = mode === "24h"
+    ? pad2(t.hour) + ":" + pad2(t.minute)
+    : (t.hour % 12 || 12) + ":" + pad2(t.minute) + (t.hour < 12 ? " AM" : " PM");
+  return [
+    { text: time, style: "head" },
+    { text: formatDate(t), style: "sub" },
+  ];
+}
+
+/** Milliseconds until clockLines(t) next changes: the next minute. */
+export function msUntilClockChange(t: LocalTime): number {
+  return (60 - t.second) * 1000;
+}
+
 /** Milliseconds until cardLines(t) next changes: the next minute on Christmas Eve, otherwise midnight. */
 export function msUntilCardChange(t: LocalTime): number {
   if (season(t) === "eve") return (60 - t.second) * 1000;
@@ -93,14 +122,15 @@ export function msUntilCardChange(t: LocalTime): number {
  * door; following today skips the door when there is no new door to open (before Advent, and after Christmas).
  */
 export function cycleSteps(t: LocalTime, view: number | null): Step[] {
-  if (view !== null) return [{ kind: "door", day: view }, { kind: "scene", day: view }, { kind: "card" }];
+  const clock: Step = { kind: "clock" };
+  if (view !== null) return [{ kind: "door", day: view }, { kind: "scene", day: view }, { kind: "card" }, clock];
   switch (season(t)) {
     case "pre":
-      return [{ kind: "scene", day: 0 }, { kind: "card" }];
+      return [{ kind: "scene", day: 0 }, { kind: "card" }, clock];
     case "post":
-      return [{ kind: "scene", day: FINALE }, { kind: "card" }];
+      return [{ kind: "scene", day: FINALE }, { kind: "card" }, clock];
     default:
-      return [{ kind: "door", day: t.day }, { kind: "scene", day: t.day }, { kind: "card" }];
+      return [{ kind: "door", day: t.day }, { kind: "scene", day: t.day }, { kind: "card" }, clock];
   }
 }
 

@@ -5,7 +5,8 @@ A unique animation for every day of Advent, with a countdown to Christmas.
 Every loop, a door on the calendar swings open onto the date (`DEC 7`), that day's vignette plays, and a card
 counts down to Christmas from the bar's own clock (`18 DAYS` / `TO CHRISTMAS`). On Christmas Eve the card counts
 hours and minutes to midnight (`06:42` / `TO GO`). On Christmas Day the finale plays, followed by `MERRY` /
-`CHRISTMAS`. Turn the encoder to revisit any door you have already opened.
+`CHRISTMAS`. A clock card with the time and date (`4:05 PM` / `THU 17 DEC`) ends every loop. Turn the encoder to
+revisit any door you have already opened.
 
 - 25 original vignettes, Dec 1 to the Dec 25 finale, that grow busier toward Christmas
 - 72×16 full-screen animations at 15 fps, played by the firmware (1.6 MB of `.anim` data)
@@ -19,6 +20,7 @@ hours and minutes to midnight (`06:42` / `TO GO`). On Christmas Day the finale p
 | Door | 3 s | A wrapped door opens onto a starry night, and the date appears in it (`DEC 7`) |
 | Vignette | 8 s (Dec 24: 9 s, Dec 25: 10 s) | That day's animation |
 | Countdown card | 5.5 s | Two lines of live text over holly and snow |
+| Clock card | 4.5 s | The time over the date (`4:05 PM` / `THU 17 DEC`, or `16:05` with the 24-hour setting) |
 
 | Bar date | Door | Vignette | Card |
 |---|---|---|---|
@@ -86,7 +88,7 @@ From this folder:
 python3 renderer/build.py                         # render every scene (~5 s), write show.ts, icons and the mockup
 python3 renderer/review.py scene day07            # LED-style keyframe strip -> previews/review_day07.png
 python3 renderer/review.py all                    # strips for every scene
-python3 renderer/review.py cards                  # the door and every countdown card with live text
+python3 renderer/review.py cards                  # the door, every countdown card and the clock card
 node --experimental-strip-types --test tests/advent.test.mts   # logic tests (Node 24)
 python3 tests/text_parity.py                      # app text bitmaps == renderer text, pixel for pixel
 ```
