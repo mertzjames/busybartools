@@ -172,3 +172,26 @@ the bar's runtime lacks, so every HTTP error surfaces as `TypeError: Expected a 
 
 **Alternatives:** Clearing everything and redrawing the stage. Rejected: it restarts the vignette's animation.
 Sending one clear per id and ignoring failures. Rejected: it doubles the requests and still logs an error per loop.
+
+---
+
+## D15 — A clock card ends every loop, with a 12/24-hour setting (1.2.0)
+*2026-12-17*
+
+**Decision:**
+- Every pass now ends with a 4.5 s clock card after the countdown card: the time in the `head` style over the date
+  in the `sub` style (`4:05 PM` / `THU 17 DEC`). It reuses the countdown card's backdrop, which keeps running: the
+  app skips the stage draw when the same looping backdrop is already up.
+- A new Clock setting (`app/src/appmeta/settings.json`, version 1) picks 12-hour (default, as in Weather Clock) or
+  24-hour time. The app reads it once at start.
+- The card reads the bar's clock when it appears and redraws in place if the minute turns while it is up. A pass now
+  makes three time requests (D12): one at the start, one per card.
+
+**Why:** A user asked whether the calendar ever shows the time. It only showed the date and countdowns, so a bar
+running it all December was no use as a clock. D1 had passed on a clock card because the countdown matters more;
+putting the clock after the countdown keeps that order and adds 4.5 s to a pass of about 16 s.
+
+**Alternatives:** Putting the time on the countdown card. Rejected: both lines are taken, and three lines don't fit
+16 rows. A separate clock backdrop. Rejected: it would restart the animation between the two cards, and the holly
+card already frames short text well. A 24-hour default, as in Christmas Day. Rejected for consistency with Weather
+Clock, the other app with this setting.

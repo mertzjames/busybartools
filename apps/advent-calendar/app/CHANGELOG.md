@@ -2,6 +2,10 @@
 
 Each "## <version>" section becomes that version's changelog in the BUSY Apps Catalog (tools/catalog.py).
 
+## 1.2.0
+
+- New: a clock card with the time and date ends every loop. Choose 12- or 24-hour time with the new Clock setting.
+
 ## 1.1.1
 
 - Fixed: on BUSY Bar firmware 1.6.2, the date from the door stayed on screen over the whole vignette. It now clears when the vignette starts, as it did on earlier firmware.
