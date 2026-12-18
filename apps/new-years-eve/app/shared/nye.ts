@@ -7,7 +7,7 @@
 // Keep this file free of `import` lines other than single-line imports from the shared kit, and free of enums or
 // namespaces: the mockup build strips the types and inlines it.
 
-import { addSeconds, daysUntil, pad2, secondsToMidnight, secondsUntilDate, type LocalTime } from "./vendor/busybar/walltime.ts";
+import { addSeconds, clockTime, daysUntil, pad2, secondsToMidnight, secondsUntilDate, type LocalTime } from "./vendor/busybar/walltime.ts";
 
 /** The final-minute screen takes over at T-60 s. */
 export const FINAL_S = 60;
@@ -86,8 +86,9 @@ export function finalBarPixels(remaining: number, width: number): number {
   return Math.max(0, Math.min(width, lit));
 }
 
+/** The clock card's time, in the Clock setting's 24- or 12-hour form (docs/DECISIONS.md R18). */
 export function hhmm(t: LocalTime): string {
-  return pad2(t.hour) + ":" + pad2(t.minute);
+  return clockTime(t);
 }
 
 /** The card between scenes: a big line (clock font) and two small stacked lines. */

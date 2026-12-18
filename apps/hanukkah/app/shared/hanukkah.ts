@@ -38,7 +38,9 @@ export interface Sky {
 export const DEFAULT_SKY: Sky = { sundown: "sunset", location: null, offset: null };
 
 /** loadSettings defaults (app/src/appmeta/settings.json): sunset, at whatever location the bar has. */
-export const SETTINGS_DEFAULTS: { sundown: string; location: unknown } = { sundown: "sunset", location: null };
+export const SETTINGS_DEFAULTS: { sundown: string; location: unknown; clock: string } = {
+  sundown: "sunset", location: null, clock: "24h",
+};
 
 /** The candle-time rule from the stored settings and the bar's UTC offset (null if its timestamp had none). */
 export function skyFromSettings(values: { sundown: unknown; location: unknown }, offset: number | null): Sky {

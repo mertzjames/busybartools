@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
 import { parseLocal, type LocalTime } from "../../../lib/ts/busybar/walltime.ts";
+import { setClockMode } from "../app/shared/vendor/busybar/walltime.ts";
 import { createShow, type Card, type ShowDevice } from "../../../lib/ts/busybar/showrunner.ts";
 import {
   COUNT_MS, DAY_CARDS, DAY_CARD_NAMES, cardPages, clockPages, countPages, daysToMlkDay, isMlkDay, playlist,
@@ -58,6 +59,9 @@ test("the on-the-day cards: MLK DAY, then the words and the motto", () => {
 
 test("clock card: time, then date, from the bar's wall clock", () => {
   assert.deepEqual(texts(clockPages(T("2027-01-18T07:05:42-05:00"))), [["07:05"], ["MON 18 JAN"]]);
+  setClockMode("12h"); // the Clock setting (R18)
+  assert.deepEqual(texts(clockPages(T("2027-01-18T07:05:42-05:00"))), [["7:05"], ["MON 18 JAN"]]);
+  setClockMode("24h");
   assert.deepEqual(texts(clockPages(T("2028-01-17T23:59:00+09:00"))), [["23:59"], ["MON 17 JAN"]]);
   assert.deepEqual(texts(cardPages("clock", T("2026-11-26T18:05:00-05:00"))), [["18:05"], ["THU 26 NOV"]]);
 });

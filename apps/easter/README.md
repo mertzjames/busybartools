@@ -59,6 +59,14 @@ python3 renderer/review.py all previews/                        # every scene an
 python3 renderer/review.py scene hatching previews/ 0.2 1.4 3.2 # every 0.2 s between 1.4 s and 3.2 s
 ```
 
+## Settings
+
+On the bar: **Apps → Easter → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.easter-<version>.tgz` from this app's GitHub Release and upload it to your bar.

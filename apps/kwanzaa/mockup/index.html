@@ -261,6 +261,32 @@ function secondsUntilDate(t           , year        , month        , day        
   return daysUntil(t, year, month, day) * 86400 - (t.hour * 3600 + t.minute * 60 + t.second);
 }
 
+/**
+ * The Clock setting every app offers (`"clock"` in app/src/appmeta/settings.json, docs/DECISIONS.md R18): 24-hour by
+ * default, like the bar's own Clock app, whose setting apps can't read.
+ */
+
+let clockModeNow            = "24h";
+
+/** A Clock setting value, or "24h" for anything else. */
+function clockMode(value         )            {
+  return value === "12h" ? "12h" : "24h";
+}
+
+/** Sets the mode clockTime() uses by default (loadClockSetting in settings.ts calls this once at start). */
+function setClockMode(mode           )       {
+  clockModeNow = mode;
+}
+
+/**
+ * The clock card's time: "07:05" / "19:05" on a 24-hour clock, "7:05" on a 12-hour one. There is no AM/PM: the
+ * apps' clock fonts have only digits and ":".
+ */
+function clockTime(t                                  , mode            = clockModeNow)         {
+  if (mode === "12h") return (t.hour % 12 || 12) + ":" + pad2(t.minute);
+  return pad2(t.hour) + ":" + pad2(t.minute);
+}
+
 /** Adds `seconds` to a local time, carrying across days, months and years. */
 function addSeconds(t           , seconds        )            {
   const base = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second) + seconds * 1000;
@@ -494,6 +520,23 @@ async function loadSettings                                   (
   return out;
 }
 
+/** The Clock setting's defaults, to spread into an app's own `loadSettings` defaults. */
+const CLOCK_DEFAULTS = { clock: "24h" };
+
+/**
+ * For an app whose only setting is Clock: reads it and sets the mode clockTime() uses (R18). Never throws; on any
+ * failure the clock stays 24-hour. Apps with more settings add CLOCK_DEFAULTS to their own defaults and call
+ * setClockMode(clockMode(values.clock)) instead.
+ */
+async function loadClockSetting(
+  device                , appId        , version        , report                         ,
+)                     {
+  const values = await loadSettings(device, appId, version, CLOCK_DEFAULTS, report);
+  const mode = clockMode(values.clock);
+  setClockMode(mode);
+  return mode;
+}
+
 /** An enum setting's value if it is one of `options`, else `fallback`. */
 function enumValue                  (v         , options              , fallback   )    {
   return typeof v === "string" && (options                     ).includes(v) ? (v     ) : fallback;
@@ -559,9 +602,14 @@ const DEFAULT_ORDER        = "official";
 /** Bump with app/src/appmeta/settings.json "version" when its fields change incompatibly. */
 const SETTINGS_VERSION = 1;
 
-/** The lighting order from the bar's app settings. Never throws: anything unexpected gives the default. */
+/**
+ * The lighting order from the bar's app settings; also applies the Clock setting (docs/DECISIONS.md R18). Never
+ * throws: anything unexpected gives the default.
+ */
 async function loadOrder(device                , appId        , report                         )                 {
-  const s = await loadSettings(device, appId, SETTINGS_VERSION, { lighting_order: DEFAULT_ORDER           }, report);
+  const defaults = { lighting_order: DEFAULT_ORDER          , clock: "24h" };
+  const s = await loadSettings(device, appId, SETTINGS_VERSION, defaults, report);
+  setClockMode(clockMode(s.clock));
   return enumValue(s.lighting_order, ORDERS, DEFAULT_ORDER);
 }
 
@@ -583,7 +631,7 @@ function cycleSteps(day        , order        = DEFAULT_ORDER)         {
 function nextPreview(preview        )         {
   return preview >= 7 ? 0 : preview + 1;
 }
-return { DAYS, DEFAULT_ORDER, HOLIDAYS, LUNAR_NEW_YEAR, MONTHS, ORDERS, SETTINGS_VERSION, ZODIAC, addSeconds, countPages, cycleSteps, daysLabel, daysUntil, easter, enumValue, formatDate, hanukkahFirstNight, kwanzaaDay, lunarNewYear, nextMinute, nextOccurrence, nextPreview, nthWeekday, pad2, parseLocal, parseWallClock, readGeolocation, secondsToMidnight, secondsUntilDate, shiftDate, weekday, zodiac };
+return { CLOCK_DEFAULTS, DAYS, DEFAULT_ORDER, HOLIDAYS, LUNAR_NEW_YEAR, MONTHS, ORDERS, SETTINGS_VERSION, ZODIAC, addSeconds, clockMode, clockTime, countPages, cycleSteps, daysLabel, daysUntil, easter, enumValue, formatDate, hanukkahFirstNight, kwanzaaDay, lunarNewYear, nextMinute, nextOccurrence, nextPreview, nthWeekday, pad2, parseLocal, parseWallClock, readGeolocation, secondsToMidnight, secondsUntilDate, setClockMode, shiftDate, weekday, zodiac };
 })();
 (() => {
   const W = SHOW.w, H = SHOW.h, FPS = SHOW.fps, T = SHOW.timing;

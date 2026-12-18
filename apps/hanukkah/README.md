@@ -78,6 +78,7 @@ On the bar (**Apps → Hanukkah → Setup**) or in the bar's web interface:
 |---|---|---|
 | **Candle time** | `Sunset`, or a fixed `16:00`, `16:30`, `17:00`, `17:30`, `18:00` | `Sunset` |
 | **Location** (web interface only) | the bar's location, or a place you pick | the bar's location |
+| **Clock** | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
 
 With **Sunset**, the app works out that day's sunset from the location's coordinates. If the bar has none, it
 estimates them from the bar's time zone (the zone's central meridian at a mid-US latitude), which is usually within

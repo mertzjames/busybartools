@@ -5,3 +5,4 @@ export { createShow } from "./vendor/busybar/showrunner.ts";
 export type { Card, Line, Page, Step } from "./vendor/busybar/showrunner.ts";
 export type { TextSpec } from "./vendor/busybar/xpmtext.ts";
 export type { LocalTime } from "./vendor/busybar/walltime.ts";
+export { loadClockSetting } from "./vendor/busybar/settings.ts";

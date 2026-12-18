@@ -7,7 +7,7 @@
 // Veterans Day, the second previews the 11:00 moment, the third goes back to the calendar (D9).
 
 import { device } from "@shared/device";
-import { createShow, type Card, type LocalTime, type TextSpec } from "@shared/kit";
+import { createShow, loadClockSetting, type Card, type LocalTime, type TextSpec } from "@shared/kit";
 import {
   DAY_CARD_NAMES, MOMENT_CARD, cardPages, msToMoment, nextMode, playlist, type Mode, type Style,
 } from "@shared/veterans";
@@ -15,6 +15,7 @@ import manifest from "./appmeta/manifest.json";
 import { FONTS, LAYOUT, SHOW } from "@shared/generated/show";
 
 const SPECS = LAYOUT as unknown as Record<Style, TextSpec>;
+const SETTINGS_VERSION = 1; // app/src/appmeta/settings.json "version"
 
 function main(): void {
   let mode: Mode = "off";
@@ -73,7 +74,8 @@ function main(): void {
       return playlist(SHOW.scenes, t, mode);
     },
   });
-  show.start();
+  // the Clock setting (24- or 12-hour, docs/DECISIONS.md R18) is read once, before the first cycle
+  void loadClockSetting(device, manifest.id, SETTINGS_VERSION).then(() => show.start());
 
   const unbind = listen("input", (event) => {
     const r = show.input(event);

@@ -8,7 +8,7 @@
 // prefix (a repeated top-level name would be a SyntaxError there).
 
 import { HOLIDAYS, nextOccurrence } from "./vendor/busybar/holidays.ts";
-import { formatDate, pad2, type LocalTime } from "./vendor/busybar/walltime.ts";
+import { clockTime, formatDate, type LocalTime } from "./vendor/busybar/walltime.ts";
 
 /** Text styles, matching LAYOUT in renderer/scenes/text.py. */
 export type Style = "time" | "date" | "head" | "sub" | "hi" | "lo" | "boo";
@@ -78,7 +78,7 @@ export function isHalloween(t: LocalTime, holiday: boolean): boolean {
 /** The clock card: the time, then the date. */
 export function clockPages(t: LocalTime): TextPage[] {
   return [
-    { ms: HW_CLOCK_TIME_MS, lines: [{ style: "time", text: pad2(t.hour) + ":" + pad2(t.minute) }] },
+    { ms: HW_CLOCK_TIME_MS, lines: [{ style: "time", text: clockTime(t) }] },
     { ms: HW_CLOCK_DATE_MS, lines: [{ style: "date", text: formatDate(t) }] },
   ];
 }

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { mock, test } from "node:test";
 
 import { parseLocal, type LocalTime } from "../../../lib/ts/busybar/walltime.ts";
+import { setClockMode } from "../app/shared/vendor/busybar/walltime.ts";
 import { createShow, type Card, type ShowDevice } from "../../../lib/ts/busybar/showrunner.ts";
 import * as V from "../app/shared/veterans.ts";
 import { FONTS, LAYOUT, SHOW } from "../app/shared/generated/show.ts";
@@ -104,6 +105,9 @@ test("the on-the-day cards and the moment card", () => {
 
 test("clock card: time, then date, from the bar's wall clock", () => {
   assert.deepEqual(texts(V.clockPages(T("2027-11-11T07:05:42-05:00"))), [["07:05"], ["THU 11 NOV"]]);
+  setClockMode("12h"); // the Clock setting (R18)
+  assert.deepEqual(texts(V.clockPages(T("2027-11-11T07:05:42-05:00"))), [["7:05"], ["THU 11 NOV"]]);
+  setClockMode("24h");
   assert.deepEqual(texts(V.cardPages("clock", T("2028-11-11T23:59:00+09:00"))), [["23:59"], ["SAT 11 NOV"]]);
   assert.deepEqual(texts(V.cardPages("clock", T("2026-11-26T18:05:00-05:00"))), [["18:05"], ["THU 26 NOV"]]);
 });

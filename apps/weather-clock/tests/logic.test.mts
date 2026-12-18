@@ -56,7 +56,7 @@ test("settings: defaults, enums and the location", () => {
   const d = settingsFrom(SETTINGS_DEFAULTS);
   assert.equal(d.layout, "win");
   assert.equal(d.units, "us");
-  assert.equal(d.clock, "12h");
+  assert.equal(d.clock, "24h");
   assert.equal(d.location, null);
   assert.ok(Object.values(d.show).every(Boolean));
   const s = settingsFrom({ ...SETTINGS_DEFAULTS, layout: "full", units: "metric", clock: "24h", show_uv: false,
@@ -195,7 +195,7 @@ test("info pages: every metric, in order, honoring the switches", () => {
   const { pages, forecast } = infoSlides(W, withSettings(), AT);
   assert.deepEqual(texts(pages), [
     "RAIN|38°F", "FEELS LIKE|31°", "HUMIDITY|71%", "WIND NW G25|12 MPH", "TODAY|43°/31°", "PRECIP|80%",
-    "SUNSET|5:02 PM", "UV INDEX|1 LOW",
+    "SUNSET|17:02", "UV INDEX|1 LOW",
   ]);
   assert.deepEqual(texts(forecast), [
     "TUE CLOUDY|39°/28°", "WED PT CLDY|46°/33°", "THU SNOW|30°/21°", "FRI CLEAR|36°/24°", "SAT STORM|66°/49°",
@@ -320,10 +320,10 @@ test("sunrise and sunset: reported in the rotation", () => {
   assert.deepEqual(sunPhaseTexts({ kind: "SUNRISE", stage: "golden", minutes: 20 }), ["SUNRISE", "20M AGO"]);
   const before = texts(infoSlides(W, withSettings(), t("2026-11-30T16:32:00")).pages);
   assert.deepEqual(before.slice(0, 2), ["RAIN|38°F", "SUNSET IN|30 MIN"], "right after the current conditions");
-  assert.ok(!before.includes("SUNSET|5:02 PM"), "not reported twice");
+  assert.ok(!before.includes("SUNSET|17:02"), "not reported twice");
   const after = texts(infoSlides(W, withSettings(), t("2026-11-30T17:20:00")).pages);
   assert.equal(after[1], "SUNSET|18M AGO");
-  assert.ok(after.includes("SUNRISE|7:32 AM"), "then the next event");
+  assert.ok(after.includes("SUNRISE|07:32"), "then the next event");
   const off = texts(infoSlides(W, withSettings({ show_sun: false }), t("2026-11-30T16:32:00")).pages);
   assert.ok(!off.some((x) => x.startsWith("SUN")), "the Sunrise/sunset switch turns both off");
 });

@@ -4,7 +4,8 @@
 // Day 1 = Dec 26 (Umoja) ... day 7 = Jan 1 (Imani). Outside Kwanzaa, day = 0 and the count is to the next Dec 26.
 
 import {
-  HOLIDAYS, daysLabel, enumValue, loadSettings, nextOccurrence, type LocalTime, type SettingsDevice, type Step,
+  HOLIDAYS, clockMode, daysLabel, enumValue, loadSettings, nextOccurrence, setClockMode, type LocalTime,
+  type SettingsDevice, type Step,
 } from "./kit.ts";
 import { SHOW } from "./generated/show.ts";
 
@@ -62,9 +63,14 @@ export const DEFAULT_ORDER: Order = "official";
 /** Bump with app/src/appmeta/settings.json "version" when its fields change incompatibly. */
 export const SETTINGS_VERSION = 1;
 
-/** The lighting order from the bar's app settings. Never throws: anything unexpected gives the default. */
+/**
+ * The lighting order from the bar's app settings; also applies the Clock setting (docs/DECISIONS.md R18). Never
+ * throws: anything unexpected gives the default.
+ */
 export async function loadOrder(device: SettingsDevice, appId: string, report?: (err: unknown) => void): Promise<Order> {
-  const s = await loadSettings(device, appId, SETTINGS_VERSION, { lighting_order: DEFAULT_ORDER as string }, report);
+  const defaults = { lighting_order: DEFAULT_ORDER as string, clock: "24h" };
+  const s = await loadSettings(device, appId, SETTINGS_VERSION, defaults, report);
+  setClockMode(clockMode(s.clock));
   return enumValue(s.lighting_order, ORDERS, DEFAULT_ORDER);
 }
 

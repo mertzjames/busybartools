@@ -70,6 +70,14 @@ bash tests/check.sh                                    # Node logic tests + live
 - **Generated files** (`app/src/animations/*.anim`, `app/shared/generated/show.ts`, the icons and
   `mockup/index.html`) come from `renderer/build.py`. Don't edit them by hand.
 
+## Settings
+
+On the bar: **Apps → Veterans Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.veteransday-<version>.tgz` from this app's GitHub Release and upload it to your bar.

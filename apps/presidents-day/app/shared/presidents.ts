@@ -5,7 +5,7 @@
 // dates. Card text is returned as styles + strings; main.ts maps each style to a TextSpec from the generated LAYOUT.
 
 import { HOLIDAYS, daysLabel, nextOccurrence } from "./vendor/busybar/holidays.ts";
-import { formatDate, pad2, type LocalTime } from "./vendor/busybar/walltime.ts";
+import { clockTime, formatDate, type LocalTime } from "./vendor/busybar/walltime.ts";
 
 /** Text styles, matching LAYOUT in renderer/scenes/text.py. */
 export type Style = "time" | "date" | "head" | "sub" | "word";
@@ -65,7 +65,7 @@ export function isPresidentsDay(t: LocalTime, holiday: boolean): boolean {
 /** The clock card: the time, then the date. */
 export function clockPages(t: LocalTime): TextPage[] {
   return [
-    { ms: CLOCK_TIME_MS, lines: [{ style: "time", text: pad2(t.hour) + ":" + pad2(t.minute) }] },
+    { ms: CLOCK_TIME_MS, lines: [{ style: "time", text: clockTime(t) }] },
     { ms: CLOCK_DATE_MS, lines: [{ style: "date", text: formatDate(t) }] },
   ];
 }

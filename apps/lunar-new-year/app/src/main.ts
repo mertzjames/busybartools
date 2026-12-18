@@ -12,7 +12,7 @@
 // returns to the real date (docs/DECISIONS.md D10).
 
 import { device } from "@shared/device";
-import { createShow, enumValue, loadSettings, type Card, type Line, type Page } from "@shared/kit";
+import { clockMode, createShow, enumValue, loadSettings, setClockMode, type Card, type Line, type Page } from "@shared/kit";
 import {
   DEFAULT_GREETING, GREETINGS, SETTINGS_VERSION, clockDate, clockTime, countPages, effectiveSeason, playlist, pressStart, season,
   type Greeting, type Preview, type TextLine,
@@ -72,8 +72,11 @@ function run(greeting: Greeting): void {
 
 function main(): void {
   // Settings first (one request), then the show. loadSettings never throws: on any failure it returns the defaults.
-  void loadSettings(device, manifest.id, SETTINGS_VERSION, { greeting: DEFAULT_GREETING as string }, report)
-    .then((s) => run(enumValue(s.greeting, GREETINGS, DEFAULT_GREETING)));
+  void loadSettings(device, manifest.id, SETTINGS_VERSION, { greeting: DEFAULT_GREETING as string, clock: "24h" }, report)
+    .then((s) => {
+      setClockMode(clockMode(s.clock)); // the Clock setting (docs/DECISIONS.md R18)
+      run(enumValue(s.greeting, GREETINGS, DEFAULT_GREETING));
+    });
 }
 
 main();

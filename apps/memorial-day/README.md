@@ -49,6 +49,14 @@ Memorial Day is the last Monday of May (May 31, 2027; May 29, 2028), from the ki
 | START | holiday mode: the first press previews the morning of Memorial Day (half-staff flag, day cards), the second the afternoon (full staff), the third goes back to the calendar. Each press restarts the cycle at the flag |
 | Back | quit |
 
+## Settings
+
+On the bar: **Apps → Memorial Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.memorialday-<version>.tgz` from this app's GitHub Release and upload it to your bar.

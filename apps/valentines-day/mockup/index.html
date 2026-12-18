@@ -249,6 +249,32 @@ function secondsUntilDate(t           , year        , month        , day        
   return daysUntil(t, year, month, day) * 86400 - (t.hour * 3600 + t.minute * 60 + t.second);
 }
 
+/**
+ * The Clock setting every app offers (`"clock"` in app/src/appmeta/settings.json, docs/DECISIONS.md R18): 24-hour by
+ * default, like the bar's own Clock app, whose setting apps can't read.
+ */
+
+let clockModeNow            = "24h";
+
+/** A Clock setting value, or "24h" for anything else. */
+function clockMode(value         )            {
+  return value === "12h" ? "12h" : "24h";
+}
+
+/** Sets the mode clockTime() uses by default (loadClockSetting in settings.ts calls this once at start). */
+function setClockMode(mode           )       {
+  clockModeNow = mode;
+}
+
+/**
+ * The clock card's time: "07:05" / "19:05" on a 24-hour clock, "7:05" on a 12-hour one. There is no AM/PM: the
+ * apps' clock fonts have only digits and ":".
+ */
+function clockTime(t                                  , mode            = clockModeNow)         {
+  if (mode === "12h") return (t.hour % 12 || 12) + ":" + pad2(t.minute);
+  return pad2(t.hour) + ":" + pad2(t.minute);
+}
+
 /** Adds `seconds` to a local time, carrying across days, months and years. */
 function addSeconds(t           , seconds        )            {
   const base = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second) + seconds * 1000;
@@ -497,7 +523,7 @@ function isValentinesDay(t           , holiday         )          {
 /** The clock card: the time, then the date. */
 function clockPages(t           )             {
   return [
-    { ms: CLOCK_TIME_MS, lines: [{ style: "time", text: pad2(t.hour) + ":" + pad2(t.minute) }] },
+    { ms: CLOCK_TIME_MS, lines: [{ style: "time", text: clockTime(t) }] },
     { ms: CLOCK_DATE_MS, lines: [{ style: "date", text: formatDate(t) }] },
   ];
 }
@@ -535,7 +561,7 @@ function playlist(scenes        , t           , holiday         , fromCard = fal
   const first = steps.findIndex((s) => s.kind === "card" && s.card !== "clock");
   return first < 0 ? steps : steps.slice(first).concat(steps.slice(0, first));
 }
-return { CANDY_MS, CLOCK_DATE_MS, CLOCK_TIME_MS, COUNT_MS, COUNT_SUB, DAYS, DAY_CARDS, DAY_CARD_NAMES, GREETING_MS, HOLIDAYS, LUNAR_NEW_YEAR, MONTHS, ZODIAC, addSeconds, cardPages, clockPages, countPages, daysLabel, daysToValentines, daysUntil, easter, formatDate, hanukkahFirstNight, isValentinesDay, lunarNewYear, nextMinute, nextOccurrence, nthWeekday, pad2, parseLocal, parseWallClock, playlist, secondsToMidnight, secondsUntilDate, shiftDate, weekday, zodiac };
+return { CANDY_MS, CLOCK_DATE_MS, CLOCK_TIME_MS, COUNT_MS, COUNT_SUB, DAYS, DAY_CARDS, DAY_CARD_NAMES, GREETING_MS, HOLIDAYS, LUNAR_NEW_YEAR, MONTHS, ZODIAC, addSeconds, cardPages, clockMode, clockPages, clockTime, countPages, daysLabel, daysToValentines, daysUntil, easter, formatDate, hanukkahFirstNight, isValentinesDay, lunarNewYear, nextMinute, nextOccurrence, nthWeekday, pad2, parseLocal, parseWallClock, playlist, secondsToMidnight, secondsUntilDate, setClockMode, shiftDate, weekday, zodiac };
 })();
 (() => {
   const W = SHOW.w, H = SHOW.h, FPS = SHOW.fps;

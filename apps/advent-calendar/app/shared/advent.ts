@@ -7,7 +7,7 @@
 //   eve        Dec 24           door + day 24 + "HH:MM / TO GO" (time left until midnight)
 //   christmas  Dec 25           door + finale + "MERRY / CHRISTMAS"
 //   post       Dec 26 - Dec 31  finale + "SEE YOU / NEXT YEAR!"
-// Every pass ends with a clock card: the time ("4:05 PM" or "16:05", per the Clock setting) over the date.
+// Every pass ends with a clock card: the time ("16:05", or "4:05 PM" with the 12-hour Clock setting) over the date.
 
 import { daysUntil, formatDate, pad2, secondsToMidnight, type LocalTime } from "./vendor/busybar/walltime.ts";
 
@@ -26,14 +26,14 @@ export type Step =
   | { kind: "clock" };
 
 /** The Clock setting (app/src/appmeta/settings.json). */
-export type ClockMode = "12h" | "24h";
-export const CLOCK_MODES: ClockMode[] = ["12h", "24h"];
+export type ClockMode = "24h" | "12h";
+export const CLOCK_MODES: ClockMode[] = ["24h", "12h"];
 export const SETTINGS_VERSION = 1;
-export const SETTINGS_DEFAULTS = { clock: "12h" as string };
+export const SETTINGS_DEFAULTS = { clock: "24h" as string };
 
 /** The Clock setting's value, or the default for anything unknown. */
 export function clockMode(value: unknown): ClockMode {
-  return CLOCK_MODES.indexOf(value as ClockMode) >= 0 ? (value as ClockMode) : "12h";
+  return CLOCK_MODES.indexOf(value as ClockMode) >= 0 ? (value as ClockMode) : "24h";
 }
 
 /** The day of the finale vignette. */
@@ -95,7 +95,7 @@ export function cardLines(t: LocalTime): Line[] {
   }
 }
 
-/** The clock card: "4:05 PM" (12-hour) or "16:05" (24-hour) over "THU 17 DEC". */
+/** The clock card: "16:05" (24-hour, the default) or "4:05 PM" (12-hour) over "THU 17 DEC". */
 export function clockLines(t: LocalTime, mode: ClockMode): Line[] {
   const time = mode === "24h"
     ? pad2(t.hour) + ":" + pad2(t.minute)

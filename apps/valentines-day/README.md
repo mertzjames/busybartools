@@ -65,6 +65,14 @@ python3 renderer/review.py scene cupid previews/ 0.2 5 7       # every 0.2 s bet
 python3 renderer/review_zoom.py cupid previews/z.png 0 36 4.6  # a big view of columns 0-35 at 4.6 s
 ```
 
+## Settings
+
+On the bar: **Apps → Valentine's Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.valentines-<version>.tgz` from this app's GitHub Release and upload it to your bar.

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { mock, test } from "node:test";
 
 import { parseLocal, type LocalTime } from "../../../lib/ts/busybar/walltime.ts";
+import { setClockMode } from "../app/shared/vendor/busybar/walltime.ts";
 import { shiftDate } from "../../../lib/ts/busybar/holidays.ts";
 import { createShow, type Card, type ShowDevice } from "../../../lib/ts/busybar/showrunner.ts";
 import {
@@ -65,6 +66,9 @@ test("the on-the-day cards: HAPPY ST. PATRICK'S DAY and ERIN GO BRAGH, nothing d
 
 test("clock card: time, then date, from the bar's wall clock", () => {
   assert.deepEqual(texts(clockPages(T("2027-03-17T07:05:42-04:00"))), [["07:05"], ["WED 17 MAR"]]);
+  setClockMode("12h"); // the Clock setting (R18)
+  assert.deepEqual(texts(clockPages(T("2027-03-17T07:05:42-04:00"))), [["7:05"], ["WED 17 MAR"]]);
+  setClockMode("24h");
   assert.deepEqual(texts(clockPages(T("2028-03-17T23:59:00+09:00"))), [["23:59"], ["FRI 17 MAR"]]);
   assert.deepEqual(texts(cardPages("clock", T("2026-11-26T18:05:00-05:00"))), [["18:05"], ["THU 26 NOV"]]);
 });
