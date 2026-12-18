@@ -40,6 +40,14 @@ draw it in the small one under a big first line (D7).
 | START | holiday mode: preview the on-the-day cards and playlist on any date (press again to go back) |
 | Back | quit |
 
+## Settings
+
+On the bar: **Apps → Mother's Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.mothersday-<version>.tgz` from this app's GitHub Release and upload it to your bar.

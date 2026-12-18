@@ -151,8 +151,8 @@
       <input id="clock" type="time" value="18:05">
       <label for="clockMode">Clock setting</label>
       <select id="clockMode">
-        <option value="12h" selected>12-hour</option>
-        <option value="24h">24-hour</option>
+        <option value="24h" selected>24-hour</option>
+        <option value="12h">12-hour</option>
       </select>
       <div class="presets" aria-label="Jump to a date">
         <button type="button" data-preset="11-20">Nov 20</button>
@@ -174,7 +174,7 @@
     <dl class="facts" id="factList"></dl>
     <ul class="rules">
       <li><strong>Every loop</strong> opens the day's door, plays that day's vignette, then shows the countdown card and
-        a clock card: the time (<em>4:05 PM</em>, or <em>16:05</em> with the 24-hour Clock setting) over the date.</li>
+        a clock card: the time (<em>16:05</em>, or <em>4:05 PM</em> with the 12-hour Clock setting) over the date.</li>
       <li><strong>December 1 to 23:</strong> the card reads <em>N DAYS / TO CHRISTMAS</em>.</li>
       <li><strong>Christmas Eve:</strong> hours and minutes until midnight, <em>HH:MM / TO GO</em>, ticking each minute.</li>
       <li><strong>Christmas Day:</strong> the finale, then <em>MERRY / CHRISTMAS</em>.</li>
@@ -233,7 +233,7 @@ const LOGIC = (() => {
     }
   }
   const msUntilCardChange = t => season(t) === "eve" ? (60 - t.second) * 1000 : secondsToMidnight(t) * 1000;
-  const clockMode = v => v === "12h" || v === "24h" ? v : "12h";
+  const clockMode = v => v === "12h" || v === "24h" ? v : "24h";
   function clockLines(t, mode) {
     const time = mode === "24h"
       ? pad2(t.hour) + ":" + pad2(t.minute)

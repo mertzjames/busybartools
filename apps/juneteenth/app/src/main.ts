@@ -7,12 +7,13 @@
 // on any date; press again to go back), Back = quit.
 
 import { device } from "@shared/device";
-import { createShow, type Card, type LocalTime, type Step, type TextSpec } from "@shared/kit";
+import { createShow, loadClockSetting, type Card, type LocalTime, type Step, type TextSpec } from "@shared/kit";
 import { DAY_CARD_NAMES, cardBackdrop, cardPages, firstCountStep, playlist, type Style } from "@shared/juneteenth";
 import manifest from "./appmeta/manifest.json";
 import { FONTS, LAYOUT, SHOW } from "@shared/generated/show";
 
 const SPECS = LAYOUT as unknown as Record<Style, TextSpec>;
+const SETTINGS_VERSION = 1; // app/src/appmeta/settings.json "version"
 
 /** A runner card whose every line is recomputed from the time it is drawn at (the minute rollover included). */
 function card(name: string): Card {
@@ -45,7 +46,8 @@ function main(): void {
     cards,
     steps: (t): Step[] => playlist(SHOW.scenes.length, t, holiday),
   });
-  show.start();
+  // the Clock setting (24- or 12-hour, docs/DECISIONS.md R18) is read once, before the first cycle
+  void loadClockSetting(device, manifest.id, SETTINGS_VERSION).then(() => show.start());
 
   const unbind = listen("input", (event) => {
     const r = show.input(event);

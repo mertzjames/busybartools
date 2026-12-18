@@ -182,8 +182,9 @@ Sending one clear per id and ignoring failures. Rejected: it doubles the request
 - Every pass now ends with a 4.5 s clock card after the countdown card: the time in the `head` style over the date
   in the `sub` style (`4:05 PM` / `THU 17 DEC`). It reuses the countdown card's backdrop, which keeps running: the
   app skips the stage draw when the same looping backdrop is already up.
-- A new Clock setting (`app/src/appmeta/settings.json`, version 1) picks 12-hour (default, as in Weather Clock) or
-  24-hour time. The app reads it once at start.
+- A new Clock setting (`app/src/appmeta/settings.json`, version 1) picks 24-hour (the default) or 12-hour time
+  (`4:05 PM`; this app's font has letters, so it keeps AM/PM). The app reads it once at start. Every app now offers
+  the same setting, with the same default (repo decision R18).
 - The card reads the bar's clock when it appears and redraws in place if the minute turns while it is up. A pass now
   makes three time requests (D12): one at the start, one per card.
 
@@ -193,5 +194,5 @@ putting the clock after the countdown keeps that order and adds 4.5 s to a pass 
 
 **Alternatives:** Putting the time on the countdown card. Rejected: both lines are taken, and three lines don't fit
 16 rows. A separate clock backdrop. Rejected: it would restart the animation between the two cards, and the holly
-card already frames short text well. A 24-hour default, as in Christmas Day. Rejected for consistency with Weather
-Clock, the other app with this setting.
+card already frames short text well. A 12-hour default, as in Weather Clock at first. Superseded by R18: every app
+defaults to 24-hour, like the bar's own Clock app.

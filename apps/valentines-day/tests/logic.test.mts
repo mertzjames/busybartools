@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
 import { parseLocal, type LocalTime } from "../../../lib/ts/busybar/walltime.ts";
+import { setClockMode } from "../app/shared/vendor/busybar/walltime.ts";
 import { createShow, type Card, type ShowDevice } from "../../../lib/ts/busybar/showrunner.ts";
 import {
   COUNT_MS, COUNT_SUB, DAY_CARDS, DAY_CARD_NAMES, cardPages, clockPages, countPages, daysToValentines,
@@ -66,6 +67,9 @@ test("the on-the-day cards: the greeting, then candy-heart phrases", () => {
 
 test("clock card: time, then date, from the bar's wall clock", () => {
   assert.deepEqual(texts(clockPages(T("2027-02-14T07:05:42-05:00"))), [["07:05"], ["SUN 14 FEB"]]);
+  setClockMode("12h"); // the Clock setting (R18)
+  assert.deepEqual(texts(clockPages(T("2027-02-14T07:05:42-05:00"))), [["7:05"], ["SUN 14 FEB"]]);
+  setClockMode("24h");
   assert.deepEqual(texts(clockPages(T("2028-02-14T23:59:00+09:00"))), [["23:59"], ["MON 14 FEB"]]);
   assert.deepEqual(texts(cardPages("clock", T("2026-11-26T18:05:00-05:00"))), [["18:05"], ["THU 26 NOV"]]);
 });

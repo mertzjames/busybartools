@@ -2,7 +2,9 @@
 // texts and the playlist. Pure functions of the bar's local time, so tests/logic.test.mts can check them against
 // real dates (docs/DECISIONS.md D6, D10, D11).
 
-import { HOLIDAYS, ZODIAC, daysLabel, formatDate, nextOccurrence, pad2, zodiac, type LocalTime } from "./kit.ts";
+import {
+  HOLIDAYS, ZODIAC, daysLabel, formatDate, kitClockTime, nextOccurrence, zodiac, type LocalTime,
+} from "./kit.ts";
 import { SHOW } from "./generated/show.ts";
 
 /** The festival lasts from New Year's Day through the Lantern Festival, the 15th day. */
@@ -119,7 +121,8 @@ export function countPages(s: Season, greeting: Greeting = DEFAULT_GREETING): Ca
 }
 
 /** The clock card: the 24-hour time, then the date. */
-export const clockTime = (t: LocalTime) => pad2(t.hour) + ":" + pad2(t.minute);
+/** The clock card's time, in the Clock setting's 24- or 12-hour form (docs/DECISIONS.md R18). */
+export const clockTime = (t: LocalTime) => kitClockTime(t);
 export const clockDate = (t: LocalTime) => formatDate(t);
 
 export type PlayStep = { kind: "scene"; scene: number } | { kind: "card"; card: "clock" | "count" };

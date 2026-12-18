@@ -5,11 +5,11 @@
     "clock": {
       "type": "enum",
       "label": "Clock",
-      "description": "How the clock card after each countdown shows the time.",
-      "default": "12h",
+      "description": "How the time is shown: 24-hour (07:05, 19:05) or 12-hour (7:05).",
+      "default": "24h",
       "options": [
-        { "value": "12h", "label": "12-hour" },
-        { "value": "24h", "label": "24-hour" }
+        { "value": "24h", "label": "24-hour" },
+        { "value": "12h", "label": "12-hour" }
       ]
     }
   }

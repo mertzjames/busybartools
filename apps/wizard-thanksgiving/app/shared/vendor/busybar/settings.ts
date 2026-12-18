@@ -11,6 +11,7 @@
 // default, so the show always runs.
 
 import type { GeoPoint } from "./sun.ts";
+import { clockMode, setClockMode, type ClockMode } from "./walltime.ts";
 
 /** The part of the device client (device.ts) settings use. Structural, so tests can pass a fake. */
 export interface SettingsDevice {
@@ -38,6 +39,23 @@ export async function loadSettings<T extends Record<string, unknown>>(
     if (report) report(err);
   }
   return out;
+}
+
+/** The Clock setting's defaults, to spread into an app's own `loadSettings` defaults. */
+export const CLOCK_DEFAULTS = { clock: "24h" };
+
+/**
+ * For an app whose only setting is Clock: reads it and sets the mode clockTime() uses (R18). Never throws; on any
+ * failure the clock stays 24-hour. Apps with more settings add CLOCK_DEFAULTS to their own defaults and call
+ * setClockMode(clockMode(values.clock)) instead.
+ */
+export async function loadClockSetting(
+  device: SettingsDevice, appId: string, version: number, report?: (err: unknown) => void,
+): Promise<ClockMode> {
+  const values = await loadSettings(device, appId, version, CLOCK_DEFAULTS, report);
+  const mode = clockMode(values.clock);
+  setClockMode(mode);
+  return mode;
 }
 
 /** An enum setting's value if it is one of `options`, else `fallback`. */

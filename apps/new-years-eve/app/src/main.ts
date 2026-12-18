@@ -7,7 +7,7 @@
 // Buttons: OK = skip the current scene or card, START = demo (jump to 15 s before midnight), Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, HELD_RETRY_MS, parseLocal, type LocalTime } from "@shared/kit";
+import { createDrawQueue, HELD_RETRY_MS, loadClockSetting, parseLocal, type LocalTime } from "@shared/kit";
 import {
   demoOffset, diffSeconds, effectiveAt, needsEdgeSync, planStep, secondsSinceMidnight, settleDemo,
   type Anchor, type Cursor, type Now, type Step, type StepKind,
@@ -178,7 +178,10 @@ function main(): void {
     }
     plan();
   });
-  start();
+  // the Clock setting (24- or 12-hour, docs/DECISIONS.md R18) is read once, before the show starts
+  void loadClockSetting(device, manifest.id, 1).then(() => {
+    if (!stopped) start();
+  });
 
   const unbind = listen("input", (event) => {
     if (stopped || event.key === "encoder" || event.action !== "short") return;

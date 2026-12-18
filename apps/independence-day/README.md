@@ -41,6 +41,14 @@ year's Fourth.
 | START | cycle: holiday mode (the Fourth's cards and playlist on any date) → dusk demo (the cards jump to 20:58 on the Fourth, so the countdown runs out within two minutes) → normal |
 | Back | quit |
 
+## Settings
+
+On the bar: **Apps → Independence Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.july4-<version>.tgz` from this app's GitHub Release and upload it to your bar.

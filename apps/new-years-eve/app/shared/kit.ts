@@ -3,4 +3,5 @@
 
 export { createDrawQueue, HELD_RETRY_MS } from "./vendor/busybar/drawqueue.ts";
 export { parseLocal } from "./vendor/busybar/walltime.ts";
+export { loadClockSetting } from "./vendor/busybar/settings.ts";
 export type { LocalTime } from "./vendor/busybar/walltime.ts";
