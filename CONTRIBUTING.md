@@ -76,6 +76,11 @@ with the uploadable `.tgz` attached.
 Tags look like `<app-folder>-v<version>`, for example `wizard-thanksgiving-v1.0.0`. Never move or delete a published
 tag: bump the version instead.
 
+**Alpha and beta releases use `0.x` versions.** The workflow publishes any `0.x` version as a GitHub pre-release, so
+it is never shown as the repo's latest release, and its notes say it is a pre-release. Use plain versions such as
+`0.1.0`, not suffixes like `-alpha.1`: the BUSY Apps Catalog accepts only `MAJOR.MINOR.PATCH`. Say "alpha" or "beta"
+in the app's `CHANGELOG.md` and README instead. Release `1.0.0` when the app is ready for everyone.
+
 ### Hotfixes
 
 For an urgent fix to released code, branch from `main` (`alice/hotfix-…`), bump the patch version, and open a PR into
