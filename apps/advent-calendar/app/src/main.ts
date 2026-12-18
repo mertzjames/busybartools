@@ -36,7 +36,7 @@ function main(): void {
   let textIds: string[] = [];
   let view: number | null = null; // browsed day, or null to follow today
   let now: LocalTime | null = null; // the last time read from the bar
-  let mode: ClockMode = "12h"; // the Clock setting, read once at start
+  let mode: ClockMode = "24h"; // the Clock setting (R18), read once at start
   let staged = ""; // the looping backdrop on screen, so the clock card keeps the countdown card's running
 
   const queue = createDrawQueue(report, { onHeld });

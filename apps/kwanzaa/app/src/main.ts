@@ -13,7 +13,7 @@
 // It is read once when the app starts.
 
 import { device } from "@shared/device";
-import { createShow, formatDate, pad2, type Card, type Font, type LocalTime, type TextSpec } from "@shared/kit";
+import { clockTime, createShow, formatDate, type Card, type Font, type LocalTime, type TextSpec } from "@shared/kit";
 import { DEFAULT_ORDER, countPages, cycleSteps, kwanzaaDay, loadOrder, nextPreview, type Order } from "@shared/kwanzaa";
 import { FONTS, SHOW } from "@shared/generated/show";
 import manifest from "./appmeta/manifest.json";
@@ -30,7 +30,7 @@ function today(t: LocalTime) {
 const CLOCK: Card = {
   path: SHOW.card.path,
   pages: () => [
-    { ms: SHOW.timing.time, lines: [{ spec: STYLES.time, text: (t) => `${pad2(t.hour)}:${pad2(t.minute)}` }] },
+    { ms: SHOW.timing.time, lines: [{ spec: STYLES.time, text: (t) => clockTime(t) }] },
     { ms: SHOW.timing.date, lines: [{ spec: STYLES.date, text: (t) => formatDate(t) }] },
   ],
 };

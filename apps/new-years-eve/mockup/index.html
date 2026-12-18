@@ -229,6 +229,32 @@ function secondsUntilDate(t           , year        , month        , day        
   return daysUntil(t, year, month, day) * 86400 - (t.hour * 3600 + t.minute * 60 + t.second);
 }
 
+/**
+ * The Clock setting every app offers (`"clock"` in app/src/appmeta/settings.json, docs/DECISIONS.md R18): 24-hour by
+ * default, like the bar's own Clock app, whose setting apps can't read.
+ */
+
+let clockModeNow            = "24h";
+
+/** A Clock setting value, or "24h" for anything else. */
+function clockMode(value         )            {
+  return value === "12h" ? "12h" : "24h";
+}
+
+/** Sets the mode clockTime() uses by default (loadClockSetting in settings.ts calls this once at start). */
+function setClockMode(mode           )       {
+  clockModeNow = mode;
+}
+
+/**
+ * The clock card's time: "07:05" / "19:05" on a 24-hour clock, "7:05" on a 12-hour one. There is no AM/PM: the
+ * apps' clock fonts have only digits and ":".
+ */
+function clockTime(t                                  , mode            = clockModeNow)         {
+  if (mode === "12h") return (t.hour % 12 || 12) + ":" + pad2(t.minute);
+  return pad2(t.hour) + ":" + pad2(t.minute);
+}
+
 /** Adds `seconds` to a local time, carrying across days, months and years. */
 function addSeconds(t           , seconds        )            {
   const base = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second) + seconds * 1000;
@@ -423,8 +449,9 @@ function finalBarPixels(remaining        , width        )         {
   return Math.max(0, Math.min(width, lit));
 }
 
+/** The clock card's time, in the Clock setting's 24- or 12-hour form (docs/DECISIONS.md R18). */
 function hhmm(t           )         {
-  return pad2(t.hour) + ":" + pad2(t.minute);
+  return clockTime(t);
 }
 
 /** The card between scenes: a big line (clock font) and two small stacked lines. */
@@ -750,7 +777,7 @@ function composeBitmap(layers                  , fonts       )                {
   const data = ["! XPM2", `${width} ${height} ${colors.length} 1`].concat(colors, rows).join("\n");
   return { data, width, height, x: x0, y: y0 };
 }
-return { AFTER_S, BURST_S, CARD_MS, CELEBRATE_S, CELEBRATE_TEXT_S, DAYS, DEMO_LEAD_S, FAST_FROM_S, FINAL10_S, FINAL_S, MIN_CARD_MS, MONTHS, SCREEN_H, SCREEN_W, addSeconds, cardLayers, cardText, celebrateLayers, celebrateState, composeBitmap, countdownText, daysUntil, demoOffset, diffSeconds, effectiveAt, final10Layers, finalBarPixels, finalLayers, finalText, formatDate, hhmm, needsEdgeSync, newYear, nextMinute, odometerLayers, overlayAt, pad2, paintLayers, parseLocal, parseWallClock, phaseAt, planStep, screenAt, secondsSinceMidnight, secondsToMidnight, secondsUntilDate, settleDemo, textBitmap, textWidth, weekday };
+return { AFTER_S, BURST_S, CARD_MS, CELEBRATE_S, CELEBRATE_TEXT_S, DAYS, DEMO_LEAD_S, FAST_FROM_S, FINAL10_S, FINAL_S, MIN_CARD_MS, MONTHS, SCREEN_H, SCREEN_W, addSeconds, cardLayers, cardText, celebrateLayers, celebrateState, clockMode, clockTime, composeBitmap, countdownText, daysUntil, demoOffset, diffSeconds, effectiveAt, final10Layers, finalBarPixels, finalLayers, finalText, formatDate, hhmm, needsEdgeSync, newYear, nextMinute, odometerLayers, overlayAt, pad2, paintLayers, parseLocal, parseWallClock, phaseAt, planStep, screenAt, secondsSinceMidnight, secondsToMidnight, secondsUntilDate, setClockMode, settleDemo, textBitmap, textWidth, weekday };
 })();
 (() => {
   const W = SHOW.w, H = SHOW.h, FPS = SHOW.fps;

@@ -51,6 +51,7 @@ On the bar: **Apps → Lunar New Year → Setup**. Changes apply the next time t
 | Setting | Options | Default |
 |---|---|---|
 | Greeting | the festival's wish page: **Mandarin** `GONG XI` / `FA CAI`, **Cantonese** `GUNG HEI` / `FAT CHOI`, **Vietnamese** `CHUC MUNG` / `NAM MOI`, **Korean** `SAEHAE BOK` / `MANI BADEUSEYO`, or **None** (no wish page) | Mandarin |
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
 
 The romanizations are written without diacritics because the bar's fonts are ASCII. If the settings can't be read,
 the app uses the default.

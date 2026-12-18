@@ -32,6 +32,14 @@ buttons to jump the clock to T−90 s, T−30 s, T−12 s or after midnight, plu
 
 All art is original pixel art of generic party imagery: no real landmarks, logos or characters.
 
+## Settings
+
+On the bar: **Apps → New Years Eve → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.newyear-<version>.tgz` from this app's GitHub Release and upload it to your bar.

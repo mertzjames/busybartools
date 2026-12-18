@@ -11,7 +11,7 @@ import type { GeoPoint } from "./vendor/busybar/sun.ts";
 
 export type Layout = "win" | "full";
 export type Units = "us" | "metric";
-export type ClockMode = "12h" | "24h";
+export type ClockMode = "24h" | "12h";
 
 /** Must match "version" in app/src/appmeta/settings.json. */
 export const SETTINGS_VERSION = 1;
@@ -20,7 +20,7 @@ export const SETTINGS_VERSION = 1;
 export const SETTINGS_DEFAULTS = {
   layout: "window",
   units: "us",
-  clock: "12h",
+  clock: "24h",
   location: null as unknown,
   show_feels: true,
   show_humidity: true,
@@ -47,7 +47,7 @@ export function settingsFrom(v: typeof SETTINGS_DEFAULTS): Settings {
   return {
     layout: enumValue(v.layout, ["window", "full"] as const, "window") === "full" ? "full" : "win",
     units: enumValue(v.units, ["us", "metric"] as const, "us"),
-    clock: enumValue(v.clock, ["12h", "24h"] as const, "12h"),
+    clock: enumValue(v.clock, ["24h", "12h"] as const, "24h"), // R18
     location: geo ? { lat: geo.lat, lon: geo.lon } : null,
     show: {
       feels: v.show_feels !== false,

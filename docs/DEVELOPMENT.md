@@ -301,6 +301,10 @@ Guidelines from building the first app:
 
 **Time.**
 - `device.timeGet()` returns the bar's local time as ISO 8601 with its offset, e.g. `2026-11-26T18:05:42-05:00`.
+- **Clock setting ([R18](DECISIONS.md)).** Every app that shows the time offers the same `clock` field in
+  `app/src/appmeta/settings.json` (24-hour default, 12-hour option) and draws the time with `clockTime(t)` from
+  `walltime.ts`. Call `loadClockSetting(device, manifest.id, SETTINGS_VERSION)` before the first draw, or, if the app
+  already loads settings, add `clock: "24h"` to its defaults and call `setClockMode(clockMode(values.clock))`.
 - Read the wall-clock fields directly. Don't use JS `Date` local-time methods, which don't know the bar's time zone.
 
 **Requests.**

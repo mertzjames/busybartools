@@ -81,7 +81,7 @@ web interface (all of them, including Location). Changes apply the next time the
 |---|---|---|
 | Layout | Weather window, Full screen | Weather window |
 | Units | US (°F, mph), Metric (°C, km/h) | US |
-| Clock | 12-hour, 24-hour | 12-hour |
+| Clock | 24-hour, 12-hour | 24-hour |
 | Location | Auto (the bar's location), or a city you pick | Auto |
 | Feels like, Humidity, Wind, Today's high/low, Chance of precipitation, Sunrise/sunset, UV index, 5-day forecast | on/off | on |
 
