@@ -8,7 +8,7 @@ import {
   weekday,
 } from "../ts/busybar/walltime.ts";
 import { textBitmap, textWidth, type Font } from "../ts/busybar/xpmtext.ts";
-import { createDrawQueue } from "../ts/busybar/drawqueue.ts";
+import { createDrawQueue, isHeld, isNothingShown } from "../ts/busybar/drawqueue.ts";
 
 const t = (iso: string) => {
   const v = parseLocal(iso);
@@ -72,4 +72,14 @@ test("draw queue: one in flight, newer job replaces unsent job in the same slot"
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(ran, ["a1", "b2"]);
   assert.equal(errors.length, 1);
+});
+
+test("drawqueue: isHeld recognises the bar refusing a draw for a higher-priority app", () => {
+  assert.equal(isHeld(Object.assign(new Error("x"), { status: 409 })), true);
+  assert.equal(isHeld(new Error("Not drawn due to low priority")), true);
+  assert.equal(isHeld({ status: 400, message: "one of element_ids is non-existent" }), false);
+  assert.equal(isHeld(new Error("fetch failed")), false);
+  assert.equal(isHeld("409"), false);
+  assert.equal(isNothingShown(new Error("this application_name is currently not displaying anything")), true);
+  assert.equal(isNothingShown(new Error("one of element_ids is non-existent")), false);
 });

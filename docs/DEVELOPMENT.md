@@ -131,7 +131,7 @@ creates `README.md`, `docs/DECISIONS.md`, `AGENTS.md` and `CLAUDE.md` stubs. The
    const APP = manifest.id;
 
    function main(): void {
-     void device.DisplayDraw({
+     void device.displayDraw({
        application_name: APP, priority: 50,
        elements: [{ id: "fire", type: "animation", path: "animations/fire.anim", x: 0, y: 0, loop: true }],
      }).catch((e) => console.error(`${APP}: ${e}`));
@@ -177,6 +177,7 @@ from busybar.showbuild import build_scenes, tone_lut, tone_rgb, ts_module, FONT_
 **TypeScript** (from `app/shared/*.ts`; files outside `app/src/` are bundled into `main.js`):
 
 ```ts
+import { createDevice, type Device } from "./vendor/busybar/device.ts";   // app/shared/device.ts only
 import { textBitmap, type Font, type TextSpec } from "./vendor/busybar/xpmtext.ts";
 import { parseLocal, formatDate, daysUntil, secondsToMidnight, secondsUntilDate, addSeconds } from "./vendor/busybar/walltime.ts";
 import { createDrawQueue } from "./vendor/busybar/drawqueue.ts";
@@ -275,8 +276,9 @@ Guidelines from building the first app:
 **Display and drawing.**
 - The front panel is 72×16 RGB and the back is 160×80 greyscale. Colors are `#RRGGBBAA`.
 - **Black is an unlit LED,** so near-black details read as holes. Use lit colors for eyes and outlines.
-- Apps draw with `device.DisplayDraw({ application_name, priority, elements })`.
-- Elements are keyed by `id`: re-sending an id replaces it, and `DisplayClear` removes ids.
+- Apps draw with `device.displayDraw({ application_name, priority, elements })`.
+- Elements are keyed by `id`: re-sending an id replaces it, and `displayClear` removes ids. A clear is refused as a
+  whole if any id isn't on screen, and a clear of `element_ids: []` fails only when the app has nothing drawn.
 - Element types: `text`, `image`, `animation`, `countdown`, `rectangle` and `xpmbitmap`.
 - `z_index` orders layers, and `timeout` or `display_until` auto-expire elements.
 - `priority` runs 1–100. Use 50. Built-in apps use about 10, and an active BUSY session uses 90.
@@ -298,10 +300,20 @@ Guidelines from building the first app:
 - The heap defaults to 128 KiB (`heap_size_kib` in the manifest, max 512).
 
 **Time.**
-- `device.TimeGet()` returns the bar's local time as ISO 8601 with its offset, e.g. `2026-11-26T18:05:42-05:00`.
+- `device.timeGet()` returns the bar's local time as ISO 8601 with its offset, e.g. `2026-11-26T18:05:42-05:00`.
 - Read the wall-clock fields directly. Don't use JS `Date` local-time methods, which don't know the bar's time zone.
 
 **Requests.**
+- `device` (from `@shared/device`) is the kit's `createDevice`: busy-lib 1.x's `BusyBarAppClient` with only
+  `displayDraw`, `displayClear`, `timeGet` and `appsSettingsGet`. It skips the `/version` handshake and the
+  per-request abort pipeline of `BusyBar`, which the firmware can't honour anyway.
+- A failed request rejects with a `FetchError` carrying the bar's message and `status`. A draw gets 409 "Not drawn
+  due to low priority" while a higher-priority app holds the screen, and the app's elements are gone once it lets go.
+- **Held display ([R16](DECISIONS.md)).** Pass `onHeld` to the kit's `createDrawQueue`. On a 409 the queue logs once,
+  drops its pending jobs and calls `onHeld`. Forget what you think is on screen, then redraw the current step after
+  `HELD_RETRY_MS`. That redraw is the probe: while the display is still held it is refused and `onHeld` runs again.
+  The show runner (`createShow`) does all of this itself.
+- **On Call** needs no app code: with the current BUSY update the bar handles it itself.
 - Every draw is an HTTP request to the bar's own web server, handled one at a time.
 - Keep one request in flight, send only what changed, and work on human time scales.
 

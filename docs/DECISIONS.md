@@ -246,6 +246,10 @@ the default, so a show never fails to start because of settings.
   `screenshots/` (72×16 PNGs captured from a bar with `tools/screens.py --raw`). The catalog only reads files
   inside `subdir`. `tools/catalog.py` checks an app at a commit against the catalog's rules, can build `app/` alone
   the way the catalog does, and prints the catalog manifest.
+- **The holiday apps go in the Clocks category.** The catalog has no holiday or seasonal category. Each app shows the
+  time, the date and a countdown to its holiday between scenes, so Clocks describes what it does all year. (Art was
+  the first draft for Advent Calendar and Hanukkah, and was changed before either was published.) `tools/catalog.py`
+  defaults to `clocks`. A category is fixed once an app's first version is published.
 - **Wizarding Thanksgiving stays out of the catalog** and keeps its `wizard.thanksgiving` ID. Its scenes lean on a
   well-known book series (a sorting hat, "Expecto", house colors, a quoted speech), and the catalog's terms reject
   apps that infringe third-party rights. It stays available from GitHub Releases.
@@ -267,3 +271,124 @@ the default, so a show never fails to start because of settings.
 - Pointing `subdir` at `apps/<app>` so the README could be the description. Rejected: the build needs
   `package.json` at the `subdir` root, and the READMEs are written for developers (with tables and code, which the
   catalog's Markdown subset rejects).
+
+---
+
+## R13 — Work around a JerryScript parser bug, and parse builds with JerryScript in `tools/check.sh`
+*2026-11-28*
+
+**Decision:**
+- Inside an object literal wrapped in parentheses, a property whose value is an arrow function with one bare
+  parameter fails to parse on the bar's JavaScript engine: `({x: u => n})` is a syntax error, while
+  `({x: (u) => n})`, `{x: u => n}` and `({x: function (u) { return n; }})` all parse. The build minifies
+  `(t: LocalTime) => …` to `t=>…` and `.map((p) => ({ … }))` keeps its parentheses, so this can't be avoided in
+  the source with parentheses. Where such a property is needed, use a `function` expression, or return the object
+  from a `function` with a `return` statement.
+- `tools/check.sh` parses each app's built `scripts/main.js` with `jerry --parse-only` when `jerry` is installed
+  (`brew install jerryscript`), and fails if it doesn't parse. Without `jerry` the step is skipped, so CI is
+  unchanged.
+
+**Why:** Thirteen holiday apps (every show-runner app without settings) showed only "Syntax error" on the bar,
+although `tsc` and the build passed. Their cards built each line's text with `text: (t) => …` inside
+`page.lines.map((line, k) => ({ … }))`. JerryScript 3.0 on a Mac reproduces the error exactly. The apps with settings
+build their cards differently, so they never hit it.
+
+**Alternatives:**
+- Turn off minification. Rejected: `busy-cli build` owns the build configuration, and the catalog builds with it.
+- Install JerryScript in CI. Deferred: there's no package for Ubuntu, so CI would have to build it from source.
+
+---
+
+## R14 — busy-lib 1.x, through one device client in the kit
+*2026-12-17*
+
+**Decision:**
+- Every app moves from `@busy-app/busy-lib` `^0.21.1` to `^1.0.1`.
+- The kit gains `lib/ts/busybar/device.ts`. `createDevice(addr)` wraps busy-lib's `BusyBarAppClient`, its client
+  for apps running on the bar, and exposes only the four requests the apps make: `displayDraw`, `displayClear`,
+  `timeGet` and `appsSettingsGet`. Each app's `app/shared/device.ts` is now `createDevice(__BUSY_ADDR__)`.
+- busy-lib 1.0 renamed its methods to camelCase, so the kit's structural interfaces (`ShowDevice`,
+  `SettingsDevice`), the apps' direct calls and the test fakes are renamed to match.
+- `tools/new-app.sh` rewrites the output of `@busy-app/create-app` 0.5.0 (still the latest, still on busy-lib 0.21) to
+  the same busy-lib version and device client.
+- `device.ts` is the only kit file that imports busy-lib. The rest stays structural, so `lib/tests` runs it with
+  fakes and no npm install.
+
+**Why:**
+- busy-lib 0.21 turned every error response into the TypeError "Expected a function": its error handler calls
+  `Response.clone()`, which the bar's runtime doesn't have. On a bar, a refused draw (409 "Not drawn due to low
+  priority" while a higher-priority app holds the screen) and a clear with nothing drawn (400) logged the same
+  useless line. busy-lib 1.0 builds the error from the body it already read.
+- busy-lib 1.0's README recommends `BusyBarAppClient` for on-device apps. It skips the `/version` handshake, the
+  auth headers and the abort pipeline of `BusyBar` (the firmware can't cancel a request anyway), so each request
+  runs less JavaScript. The bundles no longer contain `clone()`, `AbortSignal`, `DOMException` or the version
+  handshake, and protobufjs (a new busy-lib dependency) is not bundled.
+
+**Verification:**
+- `tools/check.sh` passes for every app, including the JerryScript parse of each `main.js`.
+- On a bar (firmware 1.6.2, API 29.1.0): Kwanzaa (show runner, settings, live text) and New Year's Eve (its own draw
+  and time code) drew their scenes and live cards, read the bar's time, and quit with Back. With the screen held by
+  a test app at priority 60, Kwanzaa logged "Not drawn due to low priority" and "this application_name is currently
+  not displaying anything", where it used to log "Expected a function".
+- A throwaway app scaffolded with `tools/new-app.sh` built and passed `tools/check.sh`.
+
+**Alternatives:** Keeping `new BusyBar(...)` and only renaming the methods was a smaller diff, but it keeps the
+heavier per-request pipeline and puts every method in the bundle. Pinning 0.21 and catching its TypeError hides the
+real error, which is the problem.
+
+---
+
+## R15 — Apps may use internet services, and must say what they send
+*2026-11-30*
+
+**Decision:** An app may fetch data from the internet (Weather Clock, the first, calls Open-Meteo). Such an app
+must:
+- say in its README and `app/CATALOG.md` what it sends, to whom and how often, and credit the data source as its
+  license asks;
+- send as little as it needs (Weather Clock rounds coordinates to about 1 km) and use no service that needs a
+  personal key in the app;
+- make one request at a time, back off after a failure, and cache the last good answer (in `localStorage`, with
+  every access in try/catch);
+- keep working without the network. The clock and anything else that doesn't depend on the data still runs.
+
+**Why:** These apps run on a shared screen in someone's home or office, and the catalog shows their description
+before install. Apps share CPU with the bar's web server, and a TLS request takes 1–2 s on the bar.
+
+**Alternatives:** Keeping every app offline. Rejected: a live-data clock was asked for. BUSY's own signed services
+(`apps-api.busy.app`, used by the official Weather app) are another option, but they aren't documented for
+third-party apps (Weather Clock D1).
+
+---
+
+## R16 — Recover when a higher-priority app holds the display
+*2026-12-17*
+
+**Decision:**
+- The kit's draw queue takes an `onHeld` callback. When the bar refuses a request with 409 because a higher-priority
+  app holds the display, the queue logs it once, drops its pending jobs (they would be refused too) and calls
+  `onHeld`. The first request that succeeds afterwards logs that the display is back.
+- A clear that the bar answers with "this application_name is currently not displaying anything" isn't reported:
+  the elements it meant to remove are already gone. This happens when a hold starts and the app's next request is a
+  clear rather than a draw.
+- On `onHeld` an app forgets what it thinks is on screen (the bar dropped its elements) and redraws the current step
+  after `HELD_RETRY_MS` (3 s). The redraw is the probe: while the display is still held it is refused, and the cycle
+  repeats, at one request every 3 s.
+- `createShow` does this for every show-runner app. Advent Calendar, Christmas Day, New Year's Eve and Wizarding
+  Thanksgiving do it in their own loops. Wizarding Thanksgiving's hand-written queue is replaced by the kit's.
+- On Call needs nothing from the apps. With the current BUSY update the bar handles an ON CALL session itself, so
+  the apps carry no On Call code and the `tools/oncall.sh` helper (#45) was dropped.
+
+**Why:** On firmware 1.6.2 a higher-priority draw (another app, a script, a home-automation integration) makes the
+bar refuse the running app's draws and drop its elements. Before this change the apps logged an error for every
+refused draw, and when the other app let go the bar showed its "Loading..." page until the app's next step happened
+to redraw. A show-runner card could also keep lines it believed were still on screen. On a bar, with a priority-60
+takeover for 10–12 s, Kwanzaa, Christmas Day and New Year's Eve now log two lines and are back within 1–2 s of the
+release.
+
+**Alternatives:**
+- Polling `/api/apps/running` or the display state to detect the hold. Rejected: no endpoint reports who holds the
+  display, and a draw is the only reliable probe.
+- A periodic heartbeat redraw, to notice a hold that starts and ends inside one scene. Rejected for now: it costs a
+  request every few seconds all day. Without it, such a short hold leaves "Loading..." up until the scene ends
+  (at most one scene, about 10 s).
+- Quitting the app on a 409. Rejected: the screen would stay on the Apps menu after the other app lets go.

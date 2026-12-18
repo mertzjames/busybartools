@@ -16,16 +16,20 @@
 //
 // Buttons: OK = next step, encoder = next/previous step, Back = quit (clears the display). Other keys are returned
 // as "ignored" for the app to handle.
+//
+// Held display (R16): while a higher-priority app holds the screen, the bar refuses draws and drops the show's
+// elements. The runner then forgets what it had on screen and replays the current step every HELD_RETRY_MS; the
+// replay's stage draw is the probe, and once one is accepted the step plays out in full.
 
-import { createDrawQueue } from "./drawqueue.ts";
+import { createDrawQueue, HELD_RETRY_MS } from "./drawqueue.ts";
 import { addSeconds, parseLocal, type LocalTime } from "./walltime.ts";
 import { textBitmap, type Font, type TextSpec } from "./xpmtext.ts";
 
-/** The subset of the BusyBar client the runner uses (structural, so lib/ needs no npm dependency). */
+/** The part of the device client (device.ts) the runner uses. Structural, so tests can pass a fake. */
 export interface ShowDevice {
-  DisplayDraw(params: { application_name: string; priority: number; elements: ShowElement[] }): Promise<unknown>;
-  DisplayClear(params: { application_name: string; element_ids?: string[] }): Promise<unknown>;
-  TimeGet(): Promise<{ timestamp: string }>;
+  displayDraw(params: { application_name: string; priority: number; elements: ShowElement[] }): Promise<unknown>;
+  displayClear(params: { application_name: string; element_ids?: string[] }): Promise<unknown>;
+  timeGet(): Promise<{ timestamp: string }>;
 }
 
 /** The two draw elements the runner sends (a subset of the firmware's DisplayElement). */
@@ -115,9 +119,9 @@ export function createShow(opts: ShowOptions): Show {
   let drawn: string[] = []; // text element ids on screen
   const shown: string[] = []; // what each line slot shows (text + style), to skip redraws that change nothing
 
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: ShowElement[]) =>
-    queue.send(slot, () => opts.device.DisplayDraw({ application_name: APP, priority, elements }));
+    queue.send(slot, () => opts.device.displayDraw({ application_name: APP, priority, elements }));
 
   function later(ms: number, fn: () => void): void {
     const mine = token;
@@ -131,7 +135,7 @@ export function createShow(opts: ShowOptions): Show {
   }
 
   async function now(): Promise<LocalTime> {
-    const info = await opts.device.TimeGet();
+    const info = await opts.device.timeGet();
     const t = parseLocal(info.timestamp);
     if (!t) throw new Error(`unexpected timestamp ${info.timestamp}`);
     return t;
@@ -147,7 +151,7 @@ export function createShow(opts: ShowOptions): Show {
     drawn = drawn.filter((id) => !gone.includes(id));
     for (const id of gone) shown[Number(id.slice(4))] = "";
     // a unique slot per clear, so a later clear never replaces an unsent one
-    queue.send("clear:" + gone.join(","), () => opts.device.DisplayClear({ application_name: APP, element_ids: gone }));
+    queue.send("clear:" + gone.join(","), () => opts.device.displayClear({ application_name: APP, element_ids: gone }));
   }
   /** Clears text slots >= keep. */
   function clearText(keep: number): void {
@@ -175,6 +179,17 @@ export function createShow(opts: ShowOptions): Show {
       }]));
     });
     if (!drawn.includes(id)) drawn.push(id);
+  }
+
+  // A higher-priority app holds the display and the bar dropped our elements: forget them, and replay the current
+  // step later (its stage draw is the probe; while still held, it is refused and lands here again).
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    drawn = [];
+    shown.length = 0;
+    later(HELD_RETRY_MS, () => go(index));
   }
 
   function playScene(i: number): void {
@@ -259,7 +274,7 @@ export function createShow(opts: ShowOptions): Show {
     token++;
     clearTimers();
     queue.stop();
-    void opts.device.DisplayClear({ application_name: APP }).catch(report);
+    void opts.device.displayClear({ application_name: APP }).catch(report);
   }
 
   return {

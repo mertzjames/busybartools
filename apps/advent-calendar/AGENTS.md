@@ -37,7 +37,7 @@ app/src/main.ts        plays door -> vignette -> card from the bar's /api/time
   every card text the logic can produce and checks the glyphs exist and the bitmap fits 72×16.
 - **Size budget:** keep total `.anim` data under about 4 MB (currently 1.6 MB; `build.py` prints the total).
 - **Generated files are outputs.** Never hand-edit `.anim`, `app/shared/generated/show.ts` or `mockup/index.html`.
-- **Bar time only.** Use `parseLocal(device.TimeGet().timestamp)`, never JS `Date` local methods.
+- **Bar time only.** Use `parseLocal(device.timeGet().timestamp)`, never JS `Date` local methods.
 
 ## Pixel-art rules learned here
 

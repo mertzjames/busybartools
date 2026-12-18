@@ -1,4 +1,4 @@
-// The bar's local wall-clock time, from `device.TimeGet()` (shared render kit).
+// The bar's local wall-clock time, from `device.timeGet()` (shared render kit).
 //
 // /api/time returns ISO 8601 with the bar's own offset, e.g. "2026-12-31T23:59:42-05:00". The wall-clock fields
 // are already local to the bar, so read them directly: never use JS Date local-time methods (the runtime does

@@ -6,7 +6,7 @@
 // Buttons: OK = skip to the next step, encoder = next/previous step, Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
+import { createDrawQueue, HELD_RETRY_MS, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
 import manifest from "./appmeta/manifest.json";
 import { FONTS, SHOW } from "@shared/generated/show";
 
@@ -16,7 +16,7 @@ const FADE_STEPS = [34, 67, 100];
 const FADE_STEP_MS = 150;
 
 type Step = { kind: "scene"; i: number } | { kind: "clock" };
-type Element = Parameters<typeof device.DisplayDraw>[0]["elements"][number];
+type Element = Parameters<typeof device.displayDraw>[0]["elements"][number];
 
 const STEPS: Step[] = [];
 for (let i = 0; i < SHOW.scenes.length; i++) {
@@ -34,9 +34,9 @@ function main(): void {
   let textOnScreen = false;
 
   // one request at a time; a newer draw for the same slot replaces an unsent one
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: Element[]) =>
-    queue.send(slot, () => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements }));
+    queue.send(slot, () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements }));
 
   function later(ms: number, fn: () => void): void {
     const mine = token;
@@ -49,6 +49,17 @@ function main(): void {
   function clearTimers(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
+  }
+
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and replay the current step later; while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    textOnScreen = false;
+    later(HELD_RETRY_MS, () => go(stepIndex));
   }
 
   function stage(path: string, loop: boolean): Element {
@@ -71,7 +82,7 @@ function main(): void {
     const scene = SHOW.scenes[i];
     draw("stage", [stage(scene.path, false)]);
     if (textOnScreen) {
-      queue.send("clear-text", () => device.DisplayClear({ application_name: APP, element_ids: ["text"] }));
+      queue.send("clear-text", () => device.displayClear({ application_name: APP, element_ids: ["text"] }));
       textOnScreen = false;
     }
     later(scene.ms, advance);
@@ -82,7 +93,7 @@ function main(): void {
     const mine = token;
     draw("stage", [stage(clock.path, true)]);
     queue.send("time", async () => {
-      const info = await device.TimeGet();
+      const info = await device.timeGet();
       if (mine !== token || stopped) return;
       const wall = parseWallClock(info.timestamp);
       if (!wall) throw new Error(`unexpected timestamp ${info.timestamp}`);
@@ -127,7 +138,7 @@ function main(): void {
     token++;
     clearTimers();
     queue.stop();
-    void device.DisplayClear({ application_name: APP }).catch(report);
+    void device.displayClear({ application_name: APP }).catch(report);
     // The listener is the last handle: unbind after this callback returns.
     setTimeout(unbind, 0);
   });

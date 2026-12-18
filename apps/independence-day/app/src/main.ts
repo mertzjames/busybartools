@@ -24,16 +24,22 @@ function main(): void {
   const view = (t: LocalTime): LocalTime => (mode === "demo" && shift !== null ? demoTime(t, shift) : t);
 
   /** A runner card whose every line is recomputed from the time it is drawn at (the minute rollover included). */
-  const card = (name: string, backdrop: string): Card => ({
-    path: backdrop,
-    pages: (t0) => cardPages(name, view(t0)).map((page, p) => ({
-      ms: page.ms,
-      lines: page.lines.map((line, k) => ({
-        spec: SPECS[line.style],
-        text: (t: LocalTime) => cardPages(name, view(t))[p]?.lines[k]?.text ?? "",
+  function card(name: string, backdrop: string): Card {
+    return {
+      path: backdrop,
+      pages: (t0) => cardPages(name, view(t0)).map((page, p) => ({
+        ms: page.ms,
+        lines: page.lines.map((line, k) => ({
+          spec: SPECS[line.style],
+          // A function, not an arrow: minified, an arrow here becomes `t=>…` inside `({…})`, which the bar's
+          // JavaScript engine (JerryScript) rejects as a syntax error (docs/DECISIONS.md R13).
+          text: function (t: LocalTime): string {
+            return cardPages(name, view(t))[p]?.lines[k]?.text ?? "";
+          },
+        })),
       })),
-    })),
-  });
+    };
+  }
 
   const show = createShow({
     app: manifest.id,

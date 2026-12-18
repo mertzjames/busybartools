@@ -7,7 +7,7 @@
 // Buttons: OK = skip the current scene or card, START = demo (jump to 15 s before midnight), Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, parseLocal, type LocalTime } from "@shared/kit";
+import { createDrawQueue, HELD_RETRY_MS, parseLocal, type LocalTime } from "@shared/kit";
 import {
   demoOffset, diffSeconds, effectiveAt, needsEdgeSync, planStep, secondsSinceMidnight, settleDemo,
   type Anchor, type Cursor, type Now, type Step, type StepKind,
@@ -24,13 +24,13 @@ const SCENE_MS: number[] = SHOW.scenes.map((s) => s.ms);
 /** Ticks land this long after a second boundary, so the clock has surely moved on. */
 const TICK_LATE_MS = 30;
 
-type Element = Parameters<typeof device.DisplayDraw>[0]["elements"][number];
+type Element = Parameters<typeof device.displayDraw>[0]["elements"][number];
 
 const report = (err: unknown) => console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function main(): void {
-  const queue = createDrawQueue(report);
+  const queue = createDrawQueue(report, { onHeld });
   let stopped = false;
   let token = 0; // bumps on every step change so stale timers do nothing
   let timers: ReturnType<typeof setTimeout>[] = [];
@@ -53,11 +53,26 @@ function main(): void {
     timers = [];
   }
 
+  // A higher-priority app holds the display (R16): the bar refused a request and dropped our elements. Forget
+  // them and plan again later (the clock decides what shows); while the display is still held, that replay is refused and lands here
+  // again, so this costs one request every HELD_RETRY_MS.
+  function onHeld(): void {
+    if (stopped) return;
+    token++;
+    clearTimers();
+    shownStage = "";
+    shownText = "";
+    later(HELD_RETRY_MS, () => {
+      if (anchor) plan();
+      else start();
+    });
+  }
+
   // --- drawing: one request in flight; a newer draw for the same slot replaces an unsent one ---
   function setStage(path: string, loop: boolean): void {
     shownStage = path;
     const el = { id: "stage", type: "animation", path, x: 0, y: 0, loop, z_index: 1 } as Element;
-    queue.send("stage", () => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements: [el] }));
+    queue.send("stage", () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements: [el] }));
   }
   function setText(layers: Layer[] | null): void {
     const bmp = layers ? composeBitmap(layers, F) : null;
@@ -65,17 +80,17 @@ function main(): void {
     if (key === shownText) return;
     shownText = key;
     if (!bmp) {
-      queue.send("text", () => device.DisplayClear({ application_name: APP, element_ids: ["text"] }));
+      queue.send("text", () => device.displayClear({ application_name: APP, element_ids: ["text"] }));
       return;
     }
     const el = { id: "text", type: "xpmbitmap", data: bmp.data, x: bmp.x, y: bmp.y, z_index: 2 } as Element;
-    queue.send("text", () => device.DisplayDraw({ application_name: APP, priority: PRIORITY, elements: [el] }));
+    queue.send("text", () => device.displayDraw({ application_name: APP, priority: PRIORITY, elements: [el] }));
   }
 
   // --- the bar's clock ---
   async function readBar(): Promise<{ t: LocalTime; mid: number }> {
     const sent = Date.now();
-    const info = await device.TimeGet();
+    const info = await device.timeGet();
     const t = parseLocal(info.timestamp);
     if (!t) throw new Error(`unexpected timestamp ${info.timestamp}`);
     return { t, mid: (sent + Date.now()) / 2 };
@@ -183,7 +198,7 @@ function main(): void {
     token++;
     clearTimers();
     queue.stop();
-    void device.DisplayClear({ application_name: APP }).catch(report);
+    void device.displayClear({ application_name: APP }).catch(report);
     // The listener is the last handle: unbind after this callback returns.
     setTimeout(unbind, 0);
   });

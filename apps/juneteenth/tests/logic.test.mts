@@ -147,13 +147,13 @@ test("show runner: START (holiday mode) restarts on a day card over the holiday 
   try {
     const log: string[] = [];
     const device: ShowDevice = {
-      async DisplayDraw(p) {
+      async displayDraw(p) {
         for (const e of p.elements) log.push(e.type === "animation" ? `anim ${e.path}` : `text ${e.id} ${e.opacity}`);
       },
-      async DisplayClear() {
+      async displayClear() {
         log.push("clear");
       },
-      async TimeGet() {
+      async timeGet() {
         return { timestamp: "2026-11-26T10:00:00-05:00" };
       },
     };

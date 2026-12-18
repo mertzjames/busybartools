@@ -112,13 +112,13 @@ test("show runner: this app's day cards play their pages over the count backdrop
   try {
     const log: string[] = [];
     const device: ShowDevice = {
-      async DisplayDraw(p) {
+      async displayDraw(p) {
         for (const e of p.elements) log.push(e.type === "animation" ? `anim ${e.path}` : `text ${e.id} ${e.opacity}`);
       },
-      async DisplayClear() {
+      async displayClear() {
         log.push("clear");
       },
-      async TimeGet() {
+      async timeGet() {
         return { timestamp: "2027-02-14T10:00:00-05:00" };
       },
     };
