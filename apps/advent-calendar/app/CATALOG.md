@@ -7,7 +7,7 @@ Each loop, a door on the calendar swings open onto today's date, that day's vign
 - **25 original vignettes** from December 1 to the Christmas Day finale: first snow, hot cocoa, a penguin on the ice, gingerbread friends, carolers, a nutcracker, a sleigh ride across the moon and more. They get busier as Christmas gets closer.
 - **Smooth full-screen animation** at 15 fps, played by the firmware.
 - **Live countdown** to Advent, to Christmas, then to midnight on Christmas Eve, all from the bar's local time.
-- **Clock card** after each countdown, in 12- or 24-hour time (the Clock setting).
+- **Clock card** after each countdown, in 24-hour time, or 12-hour with the Clock setting.
 - **Revisit any door** you have already opened with the encoder.
 - Before Advent, a snowy cabin scene counts down the days until the first door opens.
 

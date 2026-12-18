@@ -100,12 +100,12 @@ test("clock card text, 12- and 24-hour", () => {
 test("the Clock setting", () => {
   assert.equal(clockMode("24h"), "24h");
   assert.equal(clockMode("12h"), "12h");
-  assert.equal(clockMode("bogus"), "12h");
-  assert.equal(clockMode(undefined), "12h");
+  assert.equal(clockMode("bogus"), "24h");
+  assert.equal(clockMode(undefined), "24h");
   const settings = JSON.parse(readFileSync(new URL("app/src/appmeta/settings.json", APP), "utf8"));
   assert.equal(settings.version, SETTINGS_VERSION);
   assert.equal(settings.fields.clock.default, SETTINGS_DEFAULTS.clock);
-  assert.deepEqual(settings.fields.clock.options.map((o: { value: string }) => o.value), ["12h", "24h"]);
+  assert.deepEqual(settings.fields.clock.options.map((o: { value: string }) => o.value), ["24h", "12h"]);
 });
 
 test("the encoder browses opened days only", () => {

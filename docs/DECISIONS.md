@@ -392,3 +392,56 @@ release.
   request every few seconds all day. Without it, such a short hold leaves "Loading..." up until the scene ends
   (at most one scene, about 10 s).
 - Quitting the app on a 409. Rejected: the screen would stay on the Apps menu after the other app lets go.
+
+---
+
+## R17 — 0.x versions are published as GitHub pre-releases
+*2026-12-17*
+
+**Decision:** The Release workflow publishes any `0.x` version (such as `0.1.0`) with `--prerelease`. Its notes
+open with a line saying it is a pre-release. Alpha and beta releases use plain `0.x` versions, and the app's
+`CHANGELOG.md` and README say "alpha" or "beta". From `1.0.0` on, releases are published as before.
+
+**Why:** Critter Quest is the first app to ship before it's finished. Its alpha should reach people who want to try
+it without showing up as the repo's latest release, which is what the holiday apps' download links point to.
+Semantic versioning already treats `0.x` as unstable, so the version alone decides. No flag or tag suffix can be
+forgotten or mistyped.
+
+**Alternatives:**
+- A suffix such as `0.1.0-alpha.1`. Rejected: the BUSY Apps Catalog accepts only `MAJOR.MINOR.PATCH`, so the same
+  version could not be submitted there later.
+- An input or tag pattern that marks a release as a pre-release. Rejected: it's one more thing to get right at
+  release time, for no case that `0.x` doesn't cover.
+
+---
+
+## R18 — One Clock setting in every app, 24-hour by default
+*2026-12-18*
+
+**Decision:**
+- Every app that shows the time of day offers the same enum setting, `clock` (label "Clock"): `24h` (default) or
+  `12h`. It is in each app's `app/src/appmeta/settings.json`, identical everywhere, and a kit test checks that.
+- The kit's `walltime.ts` has `clockTime(t)`: `07:05` / `19:05`, or `7:05` in 12-hour form. There is no AM/PM there,
+  because the apps' clock fonts have only digits and `:`. Advent Calendar and Weather Clock, whose fonts have
+  letters, keep their AM/PM in 12-hour form.
+- `loadClockSetting()` in `settings.ts` reads the setting once at start and sets the mode `clockTime` uses. Apps that
+  already load settings add `clock: "24h"` to their defaults and call `setClockMode`. The mode is module state in
+  the app's vendored kit, so the apps' pure card functions keep their signatures and the mockups keep working.
+- Adding a field doesn't change a settings file's `version`: older stored values stay valid, and a missing `clock`
+  falls back to the default.
+- Versions: apps not yet tagged or in the catalog take the setting in their current version. Wizarding Thanksgiving
+  goes to 1.2.0, and Hanukkah's unpublished 1.1.1 becomes 1.2.0.
+
+**Why:** A user wanted 12-hour time on the clock cards, ideally following the bar's own Clock app. That setting
+exists (`app.busy.clock`, `time_format`), but on firmware 1.6.2 an app on the bar can't read it: `/api/apps/settings`
+for another app's id returns 403, and reading its settings file with `/api/storage/read` returns 400. Neither
+busy-lib nor busylib-py exposes a time format in its device state; the state stream's only time field is the time
+zone. The default matches the bar's Clock app.
+
+**Alternatives:**
+- Reading the Clock app's setting. Not possible from an app (above). A script on a computer could copy it into each
+  installed app's settings; that only helps bars set up from this repo, so it wasn't built.
+- A `mode` parameter on every card function. Rejected: Memorial Day and Veterans Day already use `mode` for their
+  holiday modes, and every mockup and test would need changing for no behavioral gain.
+- 12-hour with AM/PM in the clock fonts. Rejected: they have no letters, and adding a second line or a small suffix
+  changes every app's card layout.

@@ -20,6 +20,16 @@
       "label": "Location",
       "description": "Used for sunset times. Without coordinates, sunset is estimated from the bar's time zone.",
       "default": { "mode": "auto", "name": "Bar location" }
+    },
+    "clock": {
+      "type": "enum",
+      "label": "Clock",
+      "description": "How the time is shown: 24-hour (07:05, 19:05) or 12-hour (7:05).",
+      "default": "24h",
+      "options": [
+        { "value": "24h", "label": "24-hour" },
+        { "value": "12h", "label": "12-hour" }
+      ]
     }
   }
 }

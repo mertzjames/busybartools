@@ -67,6 +67,14 @@ python3 renderer/review.py scene cat previews/ 0.2 5.6 7         # every 0.2 s b
 python3 renderer/review_zoom.py cat previews/z.png 30 72 6.2     # a big view of columns 30-71 at 6.2 s
 ```
 
+## Settings
+
+On the bar: **Apps → Halloween → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 Download `io.github.mertzjames.halloween-<version>.tgz` from this app's GitHub Release and upload it to your bar.

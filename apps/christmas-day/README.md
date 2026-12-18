@@ -23,6 +23,14 @@ snowfall. The time comes from the bar's own clock. One full loop takes about 3 m
 To preview everything in a browser, download and open [`mockup/index.html`](mockup/index.html), a self-contained
 LED simulator with storyboards.
 
+## Settings
+
+On the bar: **Apps → Christmas Day → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
+
 ## Install
 
 1. Download `io.github.mertzjames.christmas-<version>.tgz` from the

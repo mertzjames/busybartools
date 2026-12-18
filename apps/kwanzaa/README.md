@@ -78,6 +78,7 @@ On the bar, open **Apps → Kwanzaa → Setup**. The same setting is also in the
 | Setting | Options | Default |
 |---|---|---|
 | **Candle order** | **Official site:** the black candle, then red and green alternately, each side lit from left to right. **From the center:** the black candle, then red and green alternately, moving outward from the center. | Official site |
+| **Clock** | 24-hour (`19:05`) or 12-hour (`7:05`) | 24-hour |
 
 Families light the candles in different orders, so both are offered. The setting applies the next time the app
 starts. If it can't be read, the app uses the default. The mockup has a matching candle-order menu.

@@ -6,7 +6,10 @@
 // Buttons: OK = skip to the next step, encoder = next/previous step, Back = quit.
 
 import { device } from "@shared/device";
-import { createDrawQueue, HELD_RETRY_MS, nextMinute, parseWallClock, textBitmap, type Font, type TextSpec } from "@shared/clocktext";
+import {
+  addSeconds, clockTime, createDrawQueue, HELD_RETRY_MS, loadClockSetting, parseLocal, parseWallClock, textBitmap,
+  type Font, type TextSpec,
+} from "@shared/clocktext";
 import manifest from "./appmeta/manifest.json";
 import { FONTS, SHOW } from "@shared/generated/show";
 
@@ -97,10 +100,12 @@ function main(): void {
       if (mine !== token || stopped) return;
       const wall = parseWallClock(info.timestamp);
       if (!wall) throw new Error(`unexpected timestamp ${info.timestamp}`);
-      showText(wall.hhmm, clock.time);
+      const t = parseLocal(info.timestamp)!; // the Clock setting's 24- or 12-hour time (docs/DECISIONS.md R18)
+      showText(clockTime(t), clock.time);
       // the minute rolls over while the time is showing: update it in place
       if (wall.msToNextMinute < clock.time_ms) {
-        later(wall.msToNextMinute, () => showText(nextMinute(wall.hhmm), clock.time));
+        const next = clockTime(addSeconds(t, wall.msToNextMinute / 1000));
+        later(wall.msToNextMinute, () => showText(next, clock.time));
       }
       later(clock.time_ms, () => showText(wall.date, clock.date));
     });
@@ -119,7 +124,10 @@ function main(): void {
     go(stepIndex + 1);
   }
 
-  go(0);
+  // the Clock setting is read once, before the first scene
+  void loadClockSetting(device, APP, 1).then(() => {
+    if (!stopped) go(0);
+  });
 
   const unbind = listen("input", (event) => {
     if (stopped) return;

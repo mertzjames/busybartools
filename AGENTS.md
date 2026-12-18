@@ -151,6 +151,9 @@ kit from `@shared/vendor/busybar/` (or `./vendor/busybar/` inside `app/shared/`)
 - `device.timeGet()` returns the bar's local ISO timestamp with offset. Read the wall-clock fields directly; don't
   use JS `Date` local-time methods.
 - In Python, round halves up (`floor(v + 0.5)`) in anything compared with JS `Math.round`.
+- Show the time of day with the kit's `clockTime(t)` and offer the shared **Clock** setting (24-hour default,
+  12-hour option): `loadClockSetting(...)` before the show starts (R18). Apps can't read the bar's own Clock app
+  setting. A kit test fails if an app formats `pad2(t.hour) + ":"` without the setting.
 
 **Installing over a running app fails (HTTP 400) and uninstalls it.** Quit first. `tools/deploy.sh` does this.
 

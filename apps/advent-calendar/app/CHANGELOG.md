@@ -4,7 +4,7 @@ Each "## <version>" section becomes that version's changelog in the BUSY Apps Ca
 
 ## 1.2.0
 
-- New: a clock card with the time and date ends every loop. Choose 12- or 24-hour time with the new Clock setting.
+- New: a clock card with the time and date ends every loop. It shows 24-hour time; choose 12-hour with the new Clock setting.
 
 ## 1.1.1
 

@@ -3,7 +3,7 @@
 
 export { textBitmap, textWidth } from "./vendor/busybar/xpmtext.ts";
 export type { Bitmap, Font, TextSpec } from "./vendor/busybar/xpmtext.ts";
-export { formatDate, pad2, parseLocal } from "./vendor/busybar/walltime.ts";
+export { clockMode, clockTime as kitClockTime, formatDate, pad2, parseLocal, setClockMode } from "./vendor/busybar/walltime.ts";
 export type { LocalTime } from "./vendor/busybar/walltime.ts";
 export { HOLIDAYS, ZODIAC, daysLabel, nextOccurrence, zodiac } from "./vendor/busybar/holidays.ts";
 export type { Occurrence } from "./vendor/busybar/holidays.ts";

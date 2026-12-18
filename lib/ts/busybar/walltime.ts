@@ -60,6 +60,33 @@ export function secondsUntilDate(t: LocalTime, year: number, month: number, day:
   return daysUntil(t, year, month, day) * 86400 - (t.hour * 3600 + t.minute * 60 + t.second);
 }
 
+/**
+ * The Clock setting every app offers (`"clock"` in app/src/appmeta/settings.json, docs/DECISIONS.md R18): 24-hour by
+ * default, like the bar's own Clock app, whose setting apps can't read.
+ */
+export type ClockMode = "24h" | "12h";
+
+let clockModeNow: ClockMode = "24h";
+
+/** A Clock setting value, or "24h" for anything else. */
+export function clockMode(value: unknown): ClockMode {
+  return value === "12h" ? "12h" : "24h";
+}
+
+/** Sets the mode clockTime() uses by default (loadClockSetting in settings.ts calls this once at start). */
+export function setClockMode(mode: ClockMode): void {
+  clockModeNow = mode;
+}
+
+/**
+ * The clock card's time: "07:05" / "19:05" on a 24-hour clock, "7:05" on a 12-hour one. There is no AM/PM: the
+ * apps' clock fonts have only digits and ":".
+ */
+export function clockTime(t: { hour: number; minute: number }, mode: ClockMode = clockModeNow): string {
+  if (mode === "12h") return (t.hour % 12 || 12) + ":" + pad2(t.minute);
+  return pad2(t.hour) + ":" + pad2(t.minute);
+}
+
 /** Adds `seconds` to a local time, carrying across days, months and years. */
 export function addSeconds(t: LocalTime, seconds: number): LocalTime {
   const base = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute, t.second) + seconds * 1000;

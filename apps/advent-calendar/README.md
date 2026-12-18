@@ -5,7 +5,7 @@ A unique animation for every day of Advent, with a countdown to Christmas.
 Every loop, a door on the calendar swings open onto the date (`DEC 7`), that day's vignette plays, and a card
 counts down to Christmas from the bar's own clock (`18 DAYS` / `TO CHRISTMAS`). On Christmas Eve the card counts
 hours and minutes to midnight (`06:42` / `TO GO`). On Christmas Day the finale plays, followed by `MERRY` /
-`CHRISTMAS`. A clock card with the time and date (`4:05 PM` / `THU 17 DEC`) ends every loop. Turn the encoder to
+`CHRISTMAS`. A clock card with the time and date (`16:05` / `THU 17 DEC`) ends every loop. Turn the encoder to
 revisit any door you have already opened.
 
 - 25 original vignettes, Dec 1 to the Dec 25 finale, that grow busier toward Christmas
@@ -20,7 +20,7 @@ revisit any door you have already opened.
 | Door | 3 s | A wrapped door opens onto a starry night, and the date appears in it (`DEC 7`) |
 | Vignette | 8 s (Dec 24: 9 s, Dec 25: 10 s) | That day's animation |
 | Countdown card | 5.5 s | Two lines of live text over holly and snow |
-| Clock card | 4.5 s | The time over the date (`4:05 PM` / `THU 17 DEC`, or `16:05` with the 24-hour setting) |
+| Clock card | 4.5 s | The time over the date (`16:05` / `THU 17 DEC`, or `4:05 PM` with the 12-hour Clock setting) |
 
 | Bar date | Door | Vignette | Card |
 |---|---|---|---|
@@ -68,6 +68,14 @@ revisit any door you have already opened.
 | Encoder | Browse the doors already opened (1 to today; all 25 after Christmas). Turning back onto today follows today again |
 | OK | Back to today |
 | Back (short press) | Quit |
+
+## Settings
+
+On the bar: **Apps → Advent Calendar → Setup**. Changes apply the next time the app starts.
+
+| Setting | Options | Default |
+|---|---|---|
+| Clock | 24-hour (`19:05`) or 12-hour (`7:05 PM`) | 24-hour |
 
 ## Install
 

@@ -15,7 +15,9 @@ import { device } from "@shared/device";
 import {
   DEFAULT_SKY, SETTINGS_DEFAULTS, countPages, nextPreview, playlist, skyFromSettings, type Sky,
 } from "@shared/hanukkah";
-import { createShow, formatDate, loadSettings, offsetMinutes, pad2, type Card, type LocalTime, type Step } from "@shared/kit";
+import {
+  clockMode, clockTime, createShow, formatDate, loadSettings, offsetMinutes, setClockMode, type Card, type LocalTime, type Step,
+} from "@shared/kit";
 import { FONTS, SHOW } from "@shared/generated/show";
 import manifest from "./appmeta/manifest.json";
 
@@ -41,13 +43,14 @@ async function loadSky(): Promise<Sky> {
       return null;
     }),
   ]);
+  setClockMode(clockMode(settings.clock)); // the Clock setting (docs/DECISIONS.md R18)
   return skyFromSettings(settings, offset);
 }
 
 const clock: Card = {
   path: SHOW.cards.clock,
   pages: () => [
-    { ms: LAYOUT.time_ms, lines: [{ spec: LAYOUT.time, text: (t: LocalTime) => pad2(t.hour) + ":" + pad2(t.minute) }] },
+    { ms: LAYOUT.time_ms, lines: [{ spec: LAYOUT.time, text: (t: LocalTime) => clockTime(t) }] },
     { ms: LAYOUT.date_ms, lines: [{ spec: LAYOUT.date, text: formatDate }] },
   ],
 };
