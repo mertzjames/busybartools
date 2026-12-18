@@ -30,7 +30,7 @@ from busybar.canvas import FPS, H, W  # noqa: E402
 from busybar.showbuild import (FONT_TS_TYPE, apply_tone, build_scenes, fill_template, save_icon,  # noqa: E402
                                tone_lut, tone_rgb, ts_module)
 from scenes import CARD, DAYS, DOOR, WINTER  # noqa: E402
-from scenes.text import CARD_MS, STYLES, TEXT_FONTS  # noqa: E402
+from scenes.text import CARD_MS, CLOCK_MS, STYLES, TEXT_FONTS  # noqa: E402
 
 APP_ID = "io.github.mertzjames.advent"
 
@@ -102,6 +102,7 @@ def show_data(day_metas, door_meta, winter_meta, card_meta) -> dict:
         "door": {**scene_entry(door_meta), "text_ms": DOOR.TEXT_MS},
         "winter": scene_entry(winter_meta),
         "card": {**scene_entry(card_meta), "ms": CARD_MS},
+        "clock": {**scene_entry(card_meta), "title": "Clock card", "ms": CLOCK_MS},
         "styles": text_styles(),
     }
 

@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "clock": {
+      "type": "enum",
+      "label": "Clock",
+      "description": "How the clock card after each countdown shows the time.",
+      "default": "12h",
+      "options": [
+        { "value": "12h", "label": "12-hour" },
+        { "value": "24h", "label": "24-hour" }
+      ]
+    }
+  }
+}

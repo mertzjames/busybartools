@@ -67,7 +67,7 @@
   .when-controls label { display: grid; gap: 6px; font-weight: 700; }
   .when-controls output { font-family: var(--display); font-size: 28px; font-weight: 500; color: var(--gilt); }
   input[type=range] { width: 100%; accent-color: var(--berry); }
-  input[type=time] {
+  input[type=time], select {
     font: 16px var(--body); color: var(--snow); background: var(--bough-2); border: 1px solid var(--needle);
     border-radius: 8px; padding: 8px 10px; width: max-content; color-scheme: dark;
   }
@@ -149,6 +149,11 @@
       <input id="date" type="range" min="0" max="60" step="1" value="30">
       <label for="clock">Time of day</label>
       <input id="clock" type="time" value="18:05">
+      <label for="clockMode">Clock setting</label>
+      <select id="clockMode">
+        <option value="12h" selected>12-hour</option>
+        <option value="24h">24-hour</option>
+      </select>
       <div class="presets" aria-label="Jump to a date">
         <button type="button" data-preset="11-20">Nov 20</button>
         <button type="button" data-preset="12-01">Dec 1</button>
@@ -168,7 +173,8 @@
     <h2 id="facts">The calendar</h2>
     <dl class="facts" id="factList"></dl>
     <ul class="rules">
-      <li><strong>Every loop</strong> opens the day's door, plays that day's vignette, then shows the countdown card.</li>
+      <li><strong>Every loop</strong> opens the day's door, plays that day's vignette, then shows the countdown card and
+        a clock card: the time (<em>4:05 PM</em>, or <em>16:05</em> with the 24-hour Clock setting) over the date.</li>
       <li><strong>December 1 to 23:</strong> the card reads <em>N DAYS / TO CHRISTMAS</em>.</li>
       <li><strong>Christmas Eve:</strong> hours and minutes until midnight, <em>HH:MM / TO GO</em>, ticking each minute.</li>
       <li><strong>Christmas Day:</strong> the finale, then <em>MERRY / CHRISTMAS</em>.</li>
@@ -195,6 +201,9 @@ const SHOW = /*__SHOW_DATA__*/null;
    that both agree for every day of a year and draw identical text. Keep it free of DOM access. */
 const LOGIC = (() => {
   const pad2 = n => (n < 10 ? "0" : "") + n;
+  const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const formatDate = t => DAYS[new Date(Date.UTC(t.year, t.month - 1, t.day)).getUTCDay()] + " " + t.day + " " + MONTHS[t.month - 1];
   const daysUntil = (t, y, m, d) => Math.round((Date.UTC(y, m - 1, d) - Date.UTC(t.year, t.month - 1, t.day)) / 86400000);
   const secondsToMidnight = t => 86400 - (t.hour * 3600 + t.minute * 60 + t.second);
   const FINALE = 25;
@@ -224,12 +233,21 @@ const LOGIC = (() => {
     }
   }
   const msUntilCardChange = t => season(t) === "eve" ? (60 - t.second) * 1000 : secondsToMidnight(t) * 1000;
+  const clockMode = v => v === "12h" || v === "24h" ? v : "12h";
+  function clockLines(t, mode) {
+    const time = mode === "24h"
+      ? pad2(t.hour) + ":" + pad2(t.minute)
+      : (t.hour % 12 || 12) + ":" + pad2(t.minute) + (t.hour < 12 ? " AM" : " PM");
+    return [{ text: time, style: "head" }, { text: formatDate(t), style: "sub" }];
+  }
+  const msUntilClockChange = t => (60 - t.second) * 1000;
   function cycleSteps(t, view) {
-    if (view !== null) return [{ kind: "door", day: view }, { kind: "scene", day: view }, { kind: "card" }];
+    const clock = { kind: "clock" };
+    if (view !== null) return [{ kind: "door", day: view }, { kind: "scene", day: view }, { kind: "card" }, clock];
     switch (season(t)) {
-      case "pre": return [{ kind: "scene", day: 0 }, { kind: "card" }];
-      case "post": return [{ kind: "scene", day: FINALE }, { kind: "card" }];
-      default: return [{ kind: "door", day: t.day }, { kind: "scene", day: t.day }, { kind: "card" }];
+      case "pre": return [{ kind: "scene", day: 0 }, { kind: "card" }, clock];
+      case "post": return [{ kind: "scene", day: FINALE }, { kind: "card" }, clock];
+      default: return [{ kind: "door", day: t.day }, { kind: "scene", day: t.day }, { kind: "card" }, clock];
     }
   }
   function browse(t, view, delta) {
@@ -268,7 +286,10 @@ const LOGIC = (() => {
       cx += g[0].length + font.gap;
     }
   }
-  return { season, openedDays, dateLabel, cardLines, msUntilCardChange, cycleSteps, browse, drawText, daysUntil };
+  return {
+    season, openedDays, dateLabel, cardLines, msUntilCardChange, clockMode, clockLines, msUntilClockChange, cycleSteps,
+    browse, drawText, daysUntil,
+  };
 })();
 /* </logic> */
 
@@ -352,7 +373,9 @@ const LOGIC = (() => {
   // ---------- the show (same sequence as app/src/main.ts) ----------
   let view = null, steps = [], stepIdx = 0, stepStart = performance.now(), paused = reduce, pausedMs = 0, frozen = null;
   const dayInfo = d => d === 0 ? S.winter : S.days[d - 1];
-  const stepMs = s => s.kind === "door" ? S.door.ms : s.kind === "card" ? S.card.ms : dayInfo(s.day).ms;
+  const stepMs = s => s.kind === "door" ? S.door.ms : s.kind === "card" ? S.card.ms : s.kind === "clock" ? S.clock.ms
+    : dayInfo(s.day).ms;
+  const clockSetting = () => LOGIC.clockMode($("clockMode").value);
   function newCycle() {
     steps = LOGIC.cycleSteps(barTime(), view);
     stepIdx = 0; stepStart = performance.now(); pausedMs = 0; frozen = null;
@@ -375,12 +398,16 @@ const LOGIC = (() => {
       return buf;
     }
     if (step.kind === "scene") return frameAt(dayInfo(step.day).name, f);
-    const buf = frameAt("card_bg", f % SHOW.anims.card_bg.frames);
-    return withLines(buf, LOGIC.cardLines(barTime()), fadeStep(ms));
+    // the clock card keeps the countdown card's backdrop running
+    const bg = step.kind === "clock" ? f + Math.floor(S.card.ms * FPS / 1000) : f;
+    const buf = frameAt("card_bg", bg % SHOW.anims.card_bg.frames);
+    const lines = step.kind === "clock" ? LOGIC.clockLines(barTime(), clockSetting()) : LOGIC.cardLines(barTime());
+    return withLines(buf, lines, fadeStep(ms));
   }
   function label(step) {
     if (step.kind === "door") return `Opening the door: ${LOGIC.dateLabel(step.day)}`;
     if (step.kind === "card") return "Countdown card";
+    if (step.kind === "clock") return "Clock card";
     return step.day === 0 ? "Before Advent: Winter Night" : `December ${step.day}: ${dayInfo(step.day).title}`;
   }
 
@@ -515,6 +542,17 @@ const LOGIC = (() => {
       return thumb(mk(), cap, null, () => show(mk(), `Countdown card on ${cap}`));
     });
     host.appendChild(board("Card", "Countdown card", `${S.card.ms / 1000} s, drawn live from the bar's date`, cardThumbs, true));
+    const clockSamples = [
+      [{ year: YEAR, month: 12, day: 7, hour: 9, minute: 5, second: 0 }, "12h", "Dec 7, 9:05 AM"],
+      [{ year: YEAR, month: 12, day: 17, hour: 16, minute: 5, second: 0 }, "12h", "Dec 17, 4:05 PM"],
+      [{ year: YEAR, month: 12, day: 24, hour: 23, minute: 59, second: 0 }, "12h", "Dec 24, 11:59 PM"],
+      [{ year: YEAR, month: 12, day: 17, hour: 16, minute: 5, second: 0 }, "24h", "Dec 17, 24-hour"],
+    ];
+    const clockThumbs = clockSamples.map(([t, mode, cap]) => {
+      const mk = () => withLines(frameAt("card_bg", 0), LOGIC.clockLines(t, mode), 1);
+      return thumb(mk(), cap, null, () => show(mk(), `Clock card on ${cap}`));
+    });
+    host.appendChild(board("Clock", "Clock card", `${S.clock.ms / 1000} s after the countdown, from the bar's clock`, clockThumbs, true));
     sceneBoard("Winter", S.winter, true);
   }
 
@@ -537,6 +575,7 @@ const LOGIC = (() => {
   // ---------- wiring ----------
   $("date").addEventListener("input", () => { setBase(); view = null; restart(); });
   $("clock").addEventListener("change", () => { setBase(); restart(); });
+  $("clockMode").addEventListener("change", () => { lastKey = ""; });
   document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
     const [m, d] = b.dataset.preset.split("-").map(Number);
     $("date").value = String(m === 11 ? d - 1 : d + 29);

@@ -198,6 +198,12 @@ export const SHOW = {
     "path": "animations/card_bg.anim",
     "ms": 5500
   },
+  "clock": {
+    "name": "card_bg",
+    "title": "Clock card",
+    "path": "animations/card_bg.anim",
+    "ms": 4500
+  },
   "styles": {
     "date": {
       "font": "big",
