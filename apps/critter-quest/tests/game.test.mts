@@ -2,7 +2,8 @@
 //   node --experimental-strip-types --test tests/game.test.mts
 //
 // Spawning and pity, Net Swipe judging against the exported meter frames, the Stealth Stalk state machine, catch
-// resolution, the save file, the screen diff and its recovery, and the generated data (sprites, animation files).
+// resolution, the save file, the screen diff and its recovery, journal cards and field notes, and the generated
+// data (sprites, animation files).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -13,6 +14,7 @@ import { advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tun
 import { fresh, load, save, SAVE_KEY, type Store } from "../app/shared/save.ts";
 import { backdropPath, panel, pips, silhouette, spritePos, stalkBar } from "../app/shared/view.ts";
 import { createScreen, type ScreenIO } from "../app/shared/screen.ts";
+import { catchFact, journalCards } from "../app/shared/cards.ts";
 
 const APP = new URL("../app/src/", import.meta.url);
 
@@ -367,4 +369,48 @@ test("screen: a change made while a draw is in flight is sent next", async () =>
   await first;
   await s.flush(io);
   assert.equal(bar.held.get("eye"), JSON.stringify(el("eye", 1)));
+});
+
+test("journal cards: unseen, seen, then the full field notes once caught", () => {
+  const c = CREATURES[0];
+  const base = { caught: 0, seen: 0, photo: false, total: 3, count: CREATURES.length };
+  const unseen = journalCards(c, base);
+  assert.deepEqual(unseen, [{ title: "???", body: "not yet seen   3/" + CREATURES.length }]);
+
+  const seen = journalCards(c, { ...base, seen: 2 });
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0].title, c.name);
+  assert.match(seen[1].body, /^Catch it to read its field notes$/);
+  assert.match(journalCards(c, { ...base, seen: 1, photo: true })[1].body, /^Photograph it/);
+
+  const caught = journalCards(c, { ...base, seen: 4, caught: 2 });
+  assert.equal(caught[0].body, "caught x2   3/" + CREATURES.length);
+  assert.deepEqual(caught.slice(1, 7).map((k) => k.title), ["Species", "Range", "Habitat", "Size", "Diet", "Status"]);
+  assert.equal(caught[1].body, c.notes.scientific);
+  const facts = caught.filter((k) => k.title.startsWith("Fact "));
+  assert.deepEqual(facts.map((k) => k.body), c.notes.facts);
+  assert.equal(facts[0].title, "Fact 1/" + c.notes.facts.length);
+  assert.deepEqual(caught[caught.length - 1], { title: "Read more", body: c.notes.link });
+  assert.equal(caught.length, 1 + 6 + c.notes.facts.length + 1);
+});
+
+test("the fact after a catch changes with each catch", () => {
+  const c = CREATURES[0];
+  const n = c.notes.facts.length;
+  assert.equal(catchFact(c, 1), c.notes.facts[0]);
+  assert.equal(catchFact(c, 2), c.notes.facts[1 % n]);
+  assert.equal(catchFact(c, n + 1), c.notes.facts[0]);
+  assert.equal(catchFact(c, 0), c.notes.facts[0]);
+});
+
+test("every creature ships field notes and a short link", () => {
+  for (const c of CREATURES) {
+    const n = c.notes;
+    for (const t of [n.scientific, n.range, n.habitat, n.size, n.diet, n.status, ...n.facts]) {
+      assert.ok(t.length > 0 && t.length <= 64, c.id + ": " + t);
+      assert.match(t, /^[\x20-\x7e]+$/, c.id + ": ASCII only");
+    }
+    assert.ok(n.facts.length >= 2 && n.facts.length <= 3, c.id);
+    assert.match(n.link, /^w\.wiki\/[A-Za-z0-9_~-]+$/, c.id);
+  }
 });

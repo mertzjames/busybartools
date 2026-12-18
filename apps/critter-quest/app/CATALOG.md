@@ -9,7 +9,8 @@ Your bar becomes a rainforest: drips by day, fireflies by night. Every few minut
 - **Real species:** the Glasswing Butterfly, Cane Toad, Red-eyed Tree Frog, Rhinoceros Beetle, Blue Morpho, Emerald Tree Boa, Ocelot, Atlas Moth, Jaguar and Harpy Eagle, in original pixel art.
 - **Rarity and difficulty:** five rarities, from Common to Legendary, and five difficulties. Elusive and Legendary creatures are photographed rather than caught.
 - **Day and night:** night creatures only come out after dark, by your bar's clock.
-- **Field journal:** every species, how many you have caught or seen, and a fact about each one. It is kept on your bar.
+- **Field journal:** every species and how many you have caught or seen. It is kept on your bar.
+- **Field notes:** catch a creature to unlock its notes: scientific name, where it lives, its habitat, size, diet and conservation status, plus two or three facts and a short link to read more. Every line comes from a cited source, listed in the Field Guide on GitHub with a QR code for each creature.
 
 ## Settings
 
@@ -24,4 +25,4 @@ Your bar becomes a rainforest: drips by day, fireflies by night. Every few minut
 
 ## About
 
-This alpha is the first biome of a larger game. The creature facts are short placeholders for now, and more creatures and biomes are planned. Original pixel art, part of the open-source [busybartools](https://github.com/mertzjames/busybartools) collection (MIT license). The source is in the [app's folder](https://github.com/mertzjames/busybartools/tree/main/apps/critter-quest). The app sends no data anywhere.
+This alpha is the first biome of a larger game. More creatures and biomes are planned. Original pixel art, part of the open-source [busybartools](https://github.com/mertzjames/busybartools) collection (MIT license). The source is in the [app's folder](https://github.com/mertzjames/busybartools/tree/main/apps/critter-quest). The app sends no data anywhere.

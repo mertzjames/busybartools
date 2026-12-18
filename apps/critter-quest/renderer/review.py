@@ -27,6 +27,7 @@ from busybar.showbuild import apply_tone, tone_lut  # noqa: E402
 import scenes  # noqa: E402
 import tuning  # noqa: E402
 from creatures import ROSTER  # noqa: E402
+from fieldnotes import FIELD_NOTES  # noqa: E402
 
 GAMMA = 0.8  # the collection's approved display tone curve (see build.py)
 LUT = tone_lut(GAMMA)
@@ -71,7 +72,7 @@ def data() -> dict:
         creatures.append({
             "id": c.id, "name": c.name, "category": c.category, "layer": c.layer, "active": c.active,
             "rarity": c.rarity, "difficulty": c.difficulty, "mechanic": c.mechanic, "realm": c.realm,
-            "fact": c.fact, "w": c.sprite.w, "h": c.sprite.h,
+            "fact": FIELD_NOTES[c.id].facts[0].text, "w": c.sprite.w, "h": c.sprite.h,
             "palette": ["#%02X%02X%02X" % tuple(LUT[v] for v in rgb) for rgb in c.sprite.palette.values()],
             "png": b64png(toned_sprite(img)),
             "odds": {"day": round(day.get(c.id, 0.0), 2), "night": round(night.get(c.id, 0.0), 2)},

@@ -11,7 +11,20 @@ export const CREATURES: Creature[] = [
     "rarity": "common",
     "difficulty": 1,
     "mechanic": "net",
-    "fact": "Its clear wings make it nearly invisible.",
+    "notes": {
+      "scientific": "Greta oto",
+      "range": "Mexico to northern South America",
+      "habitat": "Tropical rainforests",
+      "size": "Wingspan up to 6.1 cm (2.4 in)",
+      "diet": "Nectar, mainly Lantana flowers",
+      "status": "Not evaluated",
+      "facts": [
+        "Its see-through wings make it hard for birds to follow.",
+        "It stores plant toxins that make birds feel sick.",
+        "Spanish speakers may call it espejitos: little mirrors."
+      ],
+      "link": "w.wiki/Csw9"
+    },
     "w": 11,
     "h": 8,
     "xpm": "! XPM2\n11 8 6 1\n. c none\nO c #DF7E41\ng c #92C1CF\nw c #FFF8EE\nB c #D3B084\nA c #B09375\n....A.A....\n.OO..A..OO.\nO.gO.B.Og.O\nOw..gBg..wO\nO....B....O\n.O..OBO..O.\n.Og.OBO.gO.\n..OO...OO.."
@@ -25,7 +38,20 @@ export const CREATURES: Creature[] = [
     "rarity": "common",
     "difficulty": 1,
     "mechanic": "stalk",
-    "fact": "Warty glands behind its eyes ooze toxin.",
+    "notes": {
+      "scientific": "Rhinella marina",
+      "range": "South Texas to central Amazon",
+      "habitat": "Forests with water nearby",
+      "size": "Usually 10-15 cm (4-6 in) long",
+      "diet": "Bugs, rodents, even pet food",
+      "status": "Least Concern",
+      "facts": [
+        "Big glands behind its eyes ooze a milky toxin.",
+        "It puffs itself up to look bigger to predators.",
+        "People brought it to Australia in 1935; now it is a pest."
+      ],
+      "link": "w.wiki/Au6G"
+    },
     "w": 13,
     "h": 8,
     "xpm": "! XPM2\n13 8 7 1\n. c none\nB c #9E804E\nd c #CFAA6B\nc c #EEDFB5\nY c #F5CD45\ne c #9C5930\nL c #826A43\n.......BBBB..\n.....BBdBBYe.\n...BBdBBBBBBB\n..BBBBBdBBBcc\n.BdBBBBBBBccc\nBBBBBdBBBccc.\nBBB.LLB.LLcc.\n.LL.L.L.L.L.."
@@ -39,7 +65,20 @@ export const CREATURES: Creature[] = [
     "rarity": "uncommon",
     "difficulty": 2,
     "mechanic": "stalk",
-    "fact": "Flashes red eyes to startle predators.",
+    "notes": {
+      "scientific": "Agalychnis callidryas",
+      "range": "Honduras to northern Colombia",
+      "habitat": "Humid rainforest near ponds",
+      "size": "4-7 cm (1.6-2.8 in) long",
+      "diet": "Moths, crickets, other insects",
+      "status": "Least Concern",
+      "facts": [
+        "It flashes its bright red eyes to startle predators.",
+        "Its eggs can hatch early to escape a predator.",
+        "Suction-cup feet help it cling under leaves."
+      ],
+      "link": "w.wiki/3KmX2"
+    },
     "w": 11,
     "h": 9,
     "xpm": "! XPM2\n11 9 9 1\n. c none\nR c #FF4141\np c #AA2121\nG c #50E350\ng c #30B14A\nB c #4E7CFF\nY c #FFDA50\nO c #FF9C29\nW c #ECF9D2\n.RR.....RR.\nRpRR...RRpR\n.RRGGGGGRR.\n.GGGGGGGGG.\nGGGgGGGgGGG\nGBGWWWWWGBG\n.BBGWWWGBB.\n.OBYG.GYBO.\nO.O.....O.O"
@@ -53,7 +92,19 @@ export const CREATURES: Creature[] = [
     "rarity": "uncommon",
     "difficulty": 2,
     "mechanic": "net",
-    "fact": "Can lift many times its own weight.",
+    "notes": {
+      "scientific": "Xylotrupes gideon",
+      "range": "India and Southeast Asia",
+      "habitat": "Rotting logs and plant matter",
+      "size": "3.5-7 cm (1.4-2.8 in) long",
+      "diet": "Adults: fruit and tree bark",
+      "status": "Not evaluated",
+      "facts": [
+        "It hisses by rubbing its tail end on its wing cases.",
+        "Males use two forked horns to fight rivals."
+      ],
+      "link": "w.wiki/3KmX4"
+    },
     "w": 13,
     "h": 8,
     "xpm": "! XPM2\n13 8 5 1\n. c none\nS c #916135\ns c #CF985F\nH c #B0753F\nL c #7E5630\n...........H.\n..........H..\n...sSSSS..H..\n..sSsSSSSHH..\n.SSSSSSSSSHHH\nSSSSSSSSSSHH.\n.L..L..L.L...\nL..L..L..L..."
@@ -67,7 +118,20 @@ export const CREATURES: Creature[] = [
     "rarity": "rare",
     "difficulty": 3,
     "mechanic": "net",
-    "fact": "Its blue comes from light, not pigment.",
+    "notes": {
+      "scientific": "Morpho peleides",
+      "range": "Mexico to Paraguay",
+      "habitat": "Forest edges, paths and rivers",
+      "size": "Wingspan 13-17 cm (5-6.5 in)",
+      "diet": "Rotting fruit and tree sap",
+      "status": "Not evaluated",
+      "facts": [
+        "Its blue comes from light, not pigment.",
+        "Unlike most butterflies, it does not drink nectar.",
+        "Eyespots under its wings can startle predators."
+      ],
+      "link": "w.wiki/3KmX5"
+    },
     "w": 15,
     "h": 10,
     "xpm": "! XPM2\n15 10 7 1\n. c none\nE c #2950B7\nM c #429EFF\nm c #8DDFFF\nw c #FFFFFF\nB c #8D6F54\nA c #AA8D6F\n.....A...A.....\nEE....A.A....EE\nEMEE...B...EEME\nEMmME..B..EMmME\nEMmmMEEBEEMmmME\nEMmmMMEBEMMmmME\n.EMmMMEBEMMmME.\n..EMMwEBEwMME..\n..EMMEE.EEMME..\n...EEE...EEE..."
@@ -81,7 +145,20 @@ export const CREATURES: Creature[] = [
     "rarity": "rare",
     "difficulty": 3,
     "mechanic": "stalk",
-    "fact": "Rests coiled over a branch all day.",
+    "notes": {
+      "scientific": "Corallus caninus",
+      "range": "Northern South America",
+      "habitat": "Lowland rainforest canopy",
+      "size": "About 1.8 m (6 ft) long",
+      "diet": "Mostly small mammals",
+      "status": "Least Concern",
+      "facts": [
+        "Babies are born orange or red, then turn green.",
+        "Heat pits on its lips help it find prey at night.",
+        "It may go several months between meals."
+      ],
+      "link": "w.wiki/3KmX6"
+    },
     "w": 19,
     "h": 8,
     "xpm": "! XPM2\n19 8 7 1\n. c none\nG c #33CF69\ng c #21A150\nw c #F5FFF5\nY c #FFE675\nK c #A07143\nk c #825933\n.............GGG...\n............GGGYG..\n..GGGGG...GGG..GG..\nKKKKKKKKKKKKKKKKKKK\nkGwGkGwGkGwGkGkkkkk\n.GGG.GgG.GGG.G.....\n.GgG.GwG.GgG.......\n..G...G...G........"
@@ -95,7 +172,20 @@ export const CREATURES: Creature[] = [
     "rarity": "elusive",
     "difficulty": 4,
     "mechanic": "stalk",
-    "fact": "No two ocelots share the same spots.",
+    "notes": {
+      "scientific": "Leopardus pardalis",
+      "range": "Southwest US to northern Argentina",
+      "habitat": "Forests, mangrove swamps, savannas",
+      "size": "Body 55-100 cm (22-39 in)",
+      "diet": "Small mammals like opossums",
+      "status": "Least Concern",
+      "facts": [
+        "Every ocelot has its own coat pattern.",
+        "Its brown eyes reflect gold when light hits them.",
+        "It is good at climbing, leaping and swimming."
+      ],
+      "link": "w.wiki/3q4M"
+    },
     "w": 21,
     "h": 11,
     "xpm": "! XPM2\n21 11 7 1\n. c none\nT c #E8B367\nt c #F6D99E\ns c #9C5924\nW c #FFF5E1\nY c #D2F354\nN c #EC9C9C\n................T.T..\n...............TtTtT.\n..............TTTTYTT\n.TT...........TtTTWWN\nT..TTsTTsTTsTTTTTWWW.\nT..sTTTsTTTsTTTTtW...\n.TTTTsTTTsTTTsTTT....\n...TtTTTtTTTTtTTT....\n...TT.T.....TT.T.....\n...T..T.....T..T.....\n..tt.tt....tt.tt....."
@@ -109,7 +199,20 @@ export const CREATURES: Creature[] = [
     "rarity": "elusive",
     "difficulty": 4,
     "mechanic": "net",
-    "fact": "Its wingtips look like a snake's head.",
+    "notes": {
+      "scientific": "Attacus atlas",
+      "range": "South, East and Southeast Asia",
+      "habitat": "Tropical, subtropical rainforest",
+      "size": "Often 25-30 cm (10-12 in) wide",
+      "diet": "Leaves (caterpillars only)",
+      "status": "Not evaluated",
+      "facts": [
+        "Its wingtips look like a snake's head.",
+        "Adults have no working mouth, so they never eat.",
+        "Males sniff out females from several km away."
+      ],
+      "link": "w.wiki/A2Dh"
+    },
     "w": 17,
     "h": 10,
     "xpm": "! XPM2\n17 10 8 1\n. c none\nR c #C1543C\nr c #E88D4E\nw c #FFF5E3\ny c #F5D984\ns c #B74330\nB c #9C5F3C\nA c #CFAA7E\n......A...A......\nyy.....ABA.....yy\nysyRR...B...RRysy\nyyRRrRR.B.RRrRRyy\n.RRwRrRRBRRrRwRR.\n..RRrRwRBRwRrRR..\n..RRRrRRBRRrRRR..\n...RwRrRBRrRwR...\n....RRRR.RRRR....\n.....RR...RR....."
@@ -123,7 +226,20 @@ export const CREATURES: Creature[] = [
     "rarity": "legendary",
     "difficulty": 5,
     "mechanic": "stalk",
-    "fact": "The biggest cat in the Americas.",
+    "notes": {
+      "scientific": "Panthera onca",
+      "range": "Southwest US to northern Argentina",
+      "habitat": "Moist forests, wetlands, woodlands",
+      "size": "Body up to 1.85 m (6 ft 1 in)",
+      "diet": "Meat only, such as capybaras",
+      "status": "Near Threatened",
+      "facts": [
+        "It is the biggest cat in the Americas.",
+        "Its bite can pierce a turtle's shell.",
+        "Jaguars swim well and even hunt in the water."
+      ],
+      "link": "w.wiki/3jN7"
+    },
     "w": 24,
     "h": 13,
     "xpm": "! XPM2\n24 13 7 1\n. c none\nT c #ECBE54\nt c #F9E3A1\ns c #9C5F21\nW c #FFF3D9\nY c #C4F354\nN c #E68D7E\n..................TT.TT.\n.................TtTTTtT\n................TTTTTYTT\n..T.............TTtTTTWN\n.T..TTTTTTTTTTTTTTTTTWWW\nT..TsTTTsTTTsTTTTTTTtWW.\nT..sTsTsTsTsTsTTTTTTT...\n.TTTTTsTTTsTTTsTTTTTT...\n...TsTTTsTTTsTTTTsTT....\n...TtTTTTTTTTTTTtTT.....\n...TTT.TT.....TTT.TT....\n...TT..TT.....TT..TT....\n..ttt.ttt....ttt.ttt...."
@@ -137,7 +253,20 @@ export const CREATURES: Creature[] = [
     "rarity": "legendary",
     "difficulty": 5,
     "mechanic": "stalk",
-    "fact": "Its talons are as long as bear claws.",
+    "notes": {
+      "scientific": "Harpia harpyja",
+      "range": "Southern Mexico to Argentina",
+      "habitat": "Lowland rainforest canopy",
+      "size": "Wingspan up to 2.24 m (88 in)",
+      "diet": "Mostly sloths and monkeys",
+      "status": "Vulnerable",
+      "facts": [
+        "It has the largest talons of any living eagle.",
+        "It snatches live sloths right off tree branches.",
+        "Its face feathers may focus sound, like an owl's."
+      ],
+      "link": "w.wiki/3p55"
+    },
     "w": 11,
     "h": 16,
     "xpm": "! XPM2\n11 16 11 1\n. c none\nC c #9C9CAC\nH c #C1C1CA\nY c #F6DA50\nb c #CFB075\nD c #717184\nW c #F8F8F8\nN c #88889C\nn c #AAAABC\nF c #F5CB43\nK c #A07143\n..C...C....\n..CC.CC....\n...HHHHH...\n..HHHHYHb..\n..HHHHHHbb.\n.NDDDDDDDN.\nNNnDDDDDnNN\nNNnWWWWWnNN\nNNnWWWWWnNN\nNNnWWWWWnNN\nNNnWWWWWnN.\n.NnnWWWnnN.\n..N.WWW.N..\n....F.F....\nKKKKFKFKKKK\n....F.F...."

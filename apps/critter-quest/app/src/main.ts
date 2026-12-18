@@ -14,6 +14,7 @@ import {
 } from "@shared/catch";
 import { dayPart, nextArrivalMs, pickCreature, type DayPart, type Rate } from "@shared/spawn";
 import { deviceStore, load, save } from "@shared/save";
+import { catchFact, journalCards } from "@shared/cards";
 import { createScreen, type ScreenIO } from "@shared/screen";
 import {
   eye, isPhoto, nameLine, panel, pips, rect, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, type El,
@@ -67,7 +68,7 @@ function main(): void {
   let meterStart: number | null = null;
   let stalk: Stalk | null = null;
   let page = 0;
-  let pageFact = false;
+  let card = 0; // which journal card the page shows (OK steps through them)
 
   // ---- drawing: send only what changed, one request in flight, redraw everything after a failure (D12) ----
   const queue = createDrawQueue(report);
@@ -287,7 +288,7 @@ function main(): void {
     const head = caught ? (isPhoto(c) ? "PHOTO!" : "CAUGHT!") : "IT FLED"; // short: the panel is 45 px wide
     show([stage(part, null), panel(), sprite(c), text("name", head, "small", 0, caught ? GOLD : RED),
       text("info", line2, "tiny", 10, SOFT, true)]);
-    if (caught) later(RESULT_MS, () => patch([text("info", c.fact, "tiny", 10, SOFT, true)]));
+    if (caught) later(RESULT_MS, () => patch([text("info", catchFact(c, journal.caught[c.id]), "tiny", 10, SOFT, true)]));
     later(caught ? RESULT_MS + FACT_MS : RESULT_MS, ambient);
   }
 
@@ -303,7 +304,7 @@ function main(): void {
   function openJournal(): void {
     enter("journal");
     cancelArrival();
-    pageFact = false;
+    card = 0;
     drawPage();
   }
 
@@ -312,14 +313,15 @@ function main(): void {
     const caught = journal.caught[c.id] || 0;
     const seen = journal.seen[c.id] || 0;
     const total = CREATURES.filter((k) => journal.caught[k.id]).length;
-    const status = caught ? (isPhoto(c) ? "photo" : "caught") + " x" + caught : seen ? "seen" : "not yet seen";
-    const info = pageFact && caught ? c.fact : status + "   " + total + "/" + CREATURES.length;
+    const cards = journalCards(c, { caught, seen, photo: isPhoto(c), total, count: CREATURES.length });
+    card = card % cards.length;
+    const shown = cards[card];
     show([
       stage(part, null),
       rect("cover", 0, 0, 72, 16, "#000000FF", 2),
       sprite(c, caught ? c.xpm : silhouette(c.xpm, seen ? "#4A6A58" : "#26342C")),
-      text("name", seen || caught ? c.name : "???", "small", 0, caught ? "#E9F2E2FF" : SOFT, true),
-      text("info", info, "tiny", 10, caught ? tierColor(c.rarity) : SOFT, true),
+      text("name", shown.title, "small", 0, caught ? "#E9F2E2FF" : SOFT, true),
+      text("info", shown.body, "tiny", 10, caught ? tierColor(c.rarity) : SOFT, true),
     ]);
   }
 
@@ -360,7 +362,7 @@ function main(): void {
       if (mode === "stalk") creep(ev.delta);
       else if (mode === "journal") {
         page = (page + ev.delta + CREATURES.length) % CREATURES.length;
-        pageFact = false;
+        card = 0;
         drawPage();
       } else if (mode === "ambient") openJournal();
       return;
@@ -382,7 +384,7 @@ function main(): void {
       else if (mode === "intro") startMechanic();
       else if (mode === "result") ambient();
       else if (mode === "journal") {
-        pageFact = !pageFact;
+        card += 1; // drawPage wraps it back to the first card
         drawPage();
       }
       return;
