@@ -10,7 +10,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  browse, cardLines, cycleSteps, dateLabel, msUntilCardChange, openedDays, season, type Line,
+  browse, cardLines, clockLines, clockMode, cycleSteps, dateLabel, msUntilCardChange, msUntilClockChange, openedDays,
+  season, SETTINGS_DEFAULTS, SETTINGS_VERSION, type Line,
 } from "../app/shared/advent.ts";
 import { addSeconds, parseLocal, textBitmap, type Font, type LocalTime } from "../app/shared/kit.ts";
 import { FONTS, SHOW } from "../app/shared/generated/show.ts";
@@ -72,15 +73,39 @@ test("the card knows when its text changes", () => {
 });
 
 test("the show sequence", () => {
+  const card = { kind: "card" }, clock = { kind: "clock" };
   assert.deepEqual(cycleSteps(t("2026-12-07T10:00:00+00:00"), null),
-    [{ kind: "door", day: 7 }, { kind: "scene", day: 7 }, { kind: "card" }]);
+    [{ kind: "door", day: 7 }, { kind: "scene", day: 7 }, card, clock]);
   assert.deepEqual(cycleSteps(t("2026-12-25T10:00:00+00:00"), null),
-    [{ kind: "door", day: 25 }, { kind: "scene", day: 25 }, { kind: "card" }]);
-  assert.deepEqual(cycleSteps(t("2026-11-10T10:00:00+00:00"), null), [{ kind: "scene", day: 0 }, { kind: "card" }]);
-  assert.deepEqual(cycleSteps(t("2026-12-30T10:00:00+00:00"), null), [{ kind: "scene", day: 25 }, { kind: "card" }]);
+    [{ kind: "door", day: 25 }, { kind: "scene", day: 25 }, card, clock]);
+  assert.deepEqual(cycleSteps(t("2026-11-10T10:00:00+00:00"), null), [{ kind: "scene", day: 0 }, card, clock]);
+  assert.deepEqual(cycleSteps(t("2026-12-30T10:00:00+00:00"), null), [{ kind: "scene", day: 25 }, card, clock]);
   assert.deepEqual(cycleSteps(t("2026-12-07T10:00:00+00:00"), 3),
-    [{ kind: "door", day: 3 }, { kind: "scene", day: 3 }, { kind: "card" }]);
+    [{ kind: "door", day: 3 }, { kind: "scene", day: 3 }, card, clock]);
   assert.equal(dateLabel(7), "DEC 7");
+});
+
+test("clock card text, 12- and 24-hour", () => {
+  const clock = (iso: string, mode: "12h" | "24h") => texts(clockLines(t(iso), mode));
+  assert.deepEqual(clock("2026-12-17T16:05:30+00:00", "12h"), ["4:05 PM|head", "THU 17 DEC|sub"]);
+  assert.deepEqual(clock("2026-12-17T16:05:30+00:00", "24h"), ["16:05|head", "THU 17 DEC|sub"]);
+  assert.deepEqual(clock("2026-12-25T00:00:00+00:00", "12h"), ["12:00 AM|head", "FRI 25 DEC|sub"]);
+  assert.deepEqual(clock("2026-12-25T00:00:00+00:00", "24h"), ["00:00|head", "FRI 25 DEC|sub"]);
+  assert.deepEqual(clock("2026-12-24T12:30:00+00:00", "12h"), ["12:30 PM|head", "THU 24 DEC|sub"]);
+  assert.deepEqual(clock("2026-11-30T09:07:00+00:00", "12h"), ["9:07 AM|head", "MON 30 NOV|sub"]);
+  assert.equal(msUntilClockChange(t("2026-12-17T16:05:42+00:00")), 18000);
+  assert.equal(msUntilClockChange(t("2026-12-17T16:05:00+00:00")), 60000);
+});
+
+test("the Clock setting", () => {
+  assert.equal(clockMode("24h"), "24h");
+  assert.equal(clockMode("12h"), "12h");
+  assert.equal(clockMode("bogus"), "12h");
+  assert.equal(clockMode(undefined), "12h");
+  const settings = JSON.parse(readFileSync(new URL("app/src/appmeta/settings.json", APP), "utf8"));
+  assert.equal(settings.version, SETTINGS_VERSION);
+  assert.equal(settings.fields.clock.default, SETTINGS_DEFAULTS.clock);
+  assert.deepEqual(settings.fields.clock.options.map((o: { value: string }) => o.value), ["12h", "24h"]);
 });
 
 test("the encoder browses opened days only", () => {
@@ -102,6 +127,7 @@ test("the encoder browses opened days only", () => {
 type Mirror = {
   season: typeof season; openedDays: typeof openedDays; dateLabel: typeof dateLabel; cardLines: typeof cardLines;
   msUntilCardChange: typeof msUntilCardChange; cycleSteps: typeof cycleSteps; browse: typeof browse;
+  clockMode: typeof clockMode; clockLines: typeof clockLines; msUntilClockChange: typeof msUntilClockChange;
   drawText: (buf: Uint8ClampedArray, w: number, h: number, text: string, spec: unknown, font: Font, a: number) => void;
 };
 
@@ -131,6 +157,8 @@ test("the mockup's logic matches the app for every day of 2026-2028", () => {
       assert.equal(js.openedDays(now), openedDays(now), at);
       assert.deepEqual(js.cardLines(now), cardLines(now), at);
       assert.equal(js.msUntilCardChange(now), msUntilCardChange(now), at);
+      for (const mode of ["12h", "24h"] as const) assert.deepEqual(js.clockLines(now, mode), clockLines(now, mode), at);
+      assert.equal(js.msUntilClockChange(now), msUntilClockChange(now), at);
       for (const view of [null, 1, 12, 24, 25]) {
         assert.deepEqual(js.cycleSteps(now, view), cycleSteps(now, view), at);
         for (const delta of [-1, 1]) assert.equal(js.browse(now, view, delta), browse(now, view, delta), at);
@@ -138,6 +166,7 @@ test("the mockup's logic matches the app for every day of 2026-2028", () => {
     }
   }
   for (let d = 1; d <= 25; d++) assert.equal(js.dateLabel(d), dateLabel(d));
+  for (const v of ["12h", "24h", "x", undefined]) assert.equal(js.clockMode(v), clockMode(v));
 });
 
 function bitmapPixels(line: Line): Map<string, string> {
@@ -180,6 +209,7 @@ test("the mockup draws live text pixel-identical to the app", () => {
     { text: "DEC 7", style: "date" }, { text: "DEC 25", style: "date" }, { text: "18 DAYS", style: "head" },
     { text: "06:42", style: "head" }, { text: "TO CHRISTMAS", style: "sub" }, { text: "TO GO", style: "sub" },
     { text: "MERRY", style: "top" }, { text: "NEXT YEAR!", style: "bot" },
+    { text: "12:59 PM", style: "head" }, { text: "WED 30 DEC", style: "sub" },
   ];
   for (const line of samples) assert.deepEqual(mockupPixels(js, line), bitmapPixels(line), line.text);
 });
@@ -192,7 +222,7 @@ test("25 days, each with its animation", () => {
     assert.equal(d.day, i + 1);
     assert.ok(d.ms >= 7000 && d.ms <= 10000, `${d.name}: ${d.ms} ms`);
   });
-  for (const a of [...SHOW.days, SHOW.door, SHOW.winter, SHOW.card]) {
+  for (const a of [...SHOW.days, SHOW.door, SHOW.winter, SHOW.card, SHOW.clock]) {
     assert.ok(existsSync(new URL(`app/src/${a.path}`, APP)), a.path);
   }
 });
@@ -202,8 +232,10 @@ test("every live text uses known glyphs and fits the display", () => {
   for (let d = 1; d <= 25; d++) lines.push({ text: dateLabel(d), style: "date" });
   for (const year of [2026, 2027, 2028]) for (const now of everyDay(year)) lines.push(...cardLines(now));
   for (let s = 0; s < 86400; s += 60) {
-    lines.push(...cardLines({ year: 2026, month: 12, day: 24, hour: Math.floor(s / 3600), minute: (s / 60) % 60, second: 0 }));
+    const now = { year: 2026, month: 12, day: 24, hour: Math.floor(s / 3600), minute: (s / 60) % 60, second: 0 };
+    lines.push(...cardLines(now), ...clockLines(now, "12h"), ...clockLines(now, "24h"));
   }
+  for (const now of everyDay(2026)) lines.push(clockLines(now, "12h")[1]);
   const seen = new Set<string>();
   for (const line of lines) {
     const key = line.text + "|" + line.style;
