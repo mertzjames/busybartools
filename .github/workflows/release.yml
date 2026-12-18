@@ -1,5 +1,6 @@
 # Publishes a GitHub Release when an app version tag is pushed: <app-folder>-v<version>, e.g. wizard-thanksgiving-v1.0.0.
 # Create tags with tools/release.sh from an up-to-date main (see CONTRIBUTING.md#releasing).
+# A 0.x version (0.1.0, 0.4.2, ...) is published as a GitHub pre-release (docs/DECISIONS.md R17).
 name: Release
 
 on:
@@ -62,8 +63,18 @@ jobs:
           asset="$APP_ID-$VERSION.tgz"
           cp "apps/$FOLDER/app/dist/$APP_ID.tgz" "$asset"
           sha=$(sha256sum "$asset" | cut -d' ' -f1)
+          pre=()
+          stage=""
+          case "$VERSION" in
+            0.*)
+              pre=(--prerelease)
+              stage="**Pre-release.** Version $VERSION is still being tried out, so expect rough edges. Known issues are in its changelog."
+              ;;
+          esac
           cat > notes.md <<NOTES
           $APP_DESC
+
+          $stage
 
           ## Install
 
@@ -82,4 +93,4 @@ jobs:
           | Requires | BUSY Bar HTTP API $API or newer |
           | SHA-256 | \`$sha\` |
           NOTES
-          gh release create "$GITHUB_REF_NAME" "$asset" --title "$APP_NAME $VERSION" --notes-file notes.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" "$asset" --title "$APP_NAME $VERSION" --notes-file notes.md --verify-tag ${pre[@]+"${pre[@]}"}
