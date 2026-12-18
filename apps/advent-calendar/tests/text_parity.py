@@ -30,6 +30,7 @@ SAMPLES = [
     ("18 DAYS", "head"), ("1 DAY", "head"), ("334 DAYS", "head"), ("06:42", "head"), ("24:00", "head"),
     ("TO CHRISTMAS", "sub"), ("TO ADVENT", "sub"), ("TO GO", "sub"),
     ("MERRY", "top"), ("SEE YOU", "top"), ("CHRISTMAS", "bot"), ("NEXT YEAR!", "bot"),
+    ("4:05 PM", "head"), ("12:59 AM", "head"), ("16:05", "head"), ("THU 17 DEC", "sub"), ("WED 30 DEC", "sub"),
 ]
 
 TS = """

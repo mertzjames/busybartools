@@ -1,4 +1,5 @@
-// Advent Calendar: every pass opens today's door, plays today's vignette, then shows a live countdown card.
+// Advent Calendar: every pass opens today's door, plays today's vignette, then shows a live countdown card and a
+// clock card.
 //
 // Vignettes are full-screen .anim files the firmware plays by itself, so the app sends one draw per scene plus a
 // few xpmbitmap text draws per card (docs/DECISIONS.md D3, D4). The bar's /api/time decides the day and the
@@ -7,8 +8,13 @@
 // Buttons: encoder = browse the days already opened, OK = back to today, Back = quit.
 
 import { device } from "@shared/device";
-import { browse, cardLines, cycleSteps, dateLabel, msUntilCardChange, type Line, type Step } from "@shared/advent";
-import { addSeconds, createDrawQueue, HELD_RETRY_MS, parseLocal, textBitmap, type Font, type LocalTime } from "@shared/kit";
+import {
+  browse, cardLines, clockLines, clockMode, cycleSteps, dateLabel, msUntilCardChange, msUntilClockChange,
+  SETTINGS_DEFAULTS, SETTINGS_VERSION, type ClockMode, type Line, type Step,
+} from "@shared/advent";
+import {
+  addSeconds, createDrawQueue, HELD_RETRY_MS, loadSettings, parseLocal, textBitmap, type Font, type LocalTime,
+} from "@shared/kit";
 import { FONTS, SHOW } from "@shared/generated/show";
 import manifest from "./appmeta/manifest.json";
 
@@ -30,6 +36,8 @@ function main(): void {
   let textIds: string[] = [];
   let view: number | null = null; // browsed day, or null to follow today
   let now: LocalTime | null = null; // the last time read from the bar
+  let mode: ClockMode = "12h"; // the Clock setting, read once at start
+  let staged = ""; // the looping backdrop on screen, so the clock card keeps the countdown card's running
 
   const queue = createDrawQueue(report, { onHeld });
   const draw = (slot: string, elements: Element[]) =>
@@ -69,10 +77,13 @@ function main(): void {
     token++;
     clearTimers();
     textIds = [];
+    staged = "";
     later(HELD_RETRY_MS, restart);
   }
 
   function stage(path: string, loop: boolean): void {
+    if (loop && path === staged) return;
+    staged = loop ? path : "";
     draw("stage", [{ id: "stage", type: "animation", path, x: 0, y: 0, loop, z_index: 1 }]);
   }
 
@@ -119,6 +130,17 @@ function main(): void {
       stage(scene.path, false);
       clearText();
       later(scene.ms, next);
+    } else if (step.kind === "clock") {
+      stage(SHOW.clock.path, true);
+      withTime((t) => {
+        showLines(clockLines(t, mode), true);
+        // the minute can turn while the clock is up: redraw it in place
+        const change = msUntilClockChange(t);
+        if (change < SHOW.clock.ms) {
+          later(change, () => showLines(clockLines(addSeconds(t, change / 1000), mode), false));
+        }
+      });
+      later(SHOW.clock.ms, next);
     } else {
       stage(SHOW.card.path, true);
       withTime((t) => {
@@ -142,7 +164,11 @@ function main(): void {
     cycle();
   }
 
-  restart();
+  void loadSettings(device, APP, SETTINGS_VERSION, SETTINGS_DEFAULTS, report).then((values) => {
+    if (stopped) return;
+    mode = clockMode(values.clock);
+    restart();
+  });
 
   const unbind = listen("input", (event) => {
     if (stopped) return;

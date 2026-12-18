@@ -2,7 +2,7 @@
 
     python3 renderer/review.py scene day07 [out_dir] [every_seconds [start end]]   (out_dir defaults to previews/)
     python3 renderer/review.py all [out_dir]                            every scene's keyframes
-    python3 renderer/review.py cards [out_dir]                          door + every countdown card with live text
+    python3 renderer/review.py cards [out_dir]                          door + every countdown and clock card with live text
     python3 renderer/review.py sprites [out.png]
 
 Strips are tone-mapped with the build's GAMMA, so they look like what the bar shows.
@@ -65,11 +65,15 @@ CARD_SAMPLES = [  # what the app's cardLines() returns on these dates (tests/adv
     [("06:42", "head"), ("TO GO", "sub")],
     [("MERRY", "top"), ("CHRISTMAS", "bot")],
     [("SEE YOU", "top"), ("NEXT YEAR!", "bot")],
+    # the clock card (clockLines(): 12-hour, 12-hour, 24-hour)
+    [("4:05 PM", "head"), ("THU 17 DEC", "sub")],
+    [("12:59 AM", "head"), ("WED 30 DEC", "sub")],
+    [("16:05", "head"), ("THU 17 DEC", "sub")],
 ]
 
 
 def cards(out_dir: Path) -> Path:
-    """The door intro with a live date, and every countdown card variant, as the bar draws them."""
+    """The door intro with a live date, every countdown card variant and the clock card, as the bar draws them."""
     import build
     from busybar.font import draw_text, text_width
     from scenes import CARD, DOOR

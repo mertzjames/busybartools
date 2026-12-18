@@ -1,7 +1,7 @@
 # AGENTS.md — Advent Calendar
 
 App-specific rules for AI coding agents. The repo-wide rules in [/AGENTS.md](../../AGENTS.md) still apply. Background
-on every choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (D1–D12): read the relevant entries before changing
+on every choice is in [docs/DECISIONS.md](docs/DECISIONS.md) (D1–D15): read the relevant entries before changing
 something deliberate.
 
 - **What it does:** A unique animation for every day of Advent, with a countdown to Christmas.
