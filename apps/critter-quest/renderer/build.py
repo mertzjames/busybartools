@@ -78,6 +78,10 @@ def validate(roster: list[Creature]) -> None:
             if max(tone_rgb(rgb, LUT)) < MIN_LIT:
                 problems.append(f"{where}: color {key} is too dark to light an LED")
     problems += notes_problems([c.id for c in roster])
+    for tier in tuning.TIERS:
+        need = tuning.NOTE_STAGES.get(tier)
+        if not need or len(need) != 3 or need[0] != 1 or list(need) != sorted(need):
+            problems.append(f"NOTE_STAGES[{tier}]: three non-decreasing catch counts starting at 1")
     if problems:
         sys.exit("roster invalid:\n  " + "\n  ".join(problems))
 
@@ -132,6 +136,7 @@ def main() -> None:
             tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)), LUT)) + "FF" for t, col in tuning.TIER_COLOR.items()},
         "pity": tuning.PITY,
         "photoTiers": list(tuning.PHOTO_TIERS),
+        "noteStages": {t: list(v) for t, v in tuning.NOTE_STAGES.items()},
         "difficulty": {str(d): {**v, "stalk": tuning.stalk(d)} for d, v in tuning.DIFFICULTY.items()},
         "nearPx": tuning.NEAR_PX,
         "encounterMin": {k: list(v) for k, v in tuning.ENCOUNTER_MIN.items()},

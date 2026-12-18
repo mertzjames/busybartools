@@ -300,6 +300,33 @@ export const TUNING = {
     "elusive",
     "legendary"
   ],
+  "noteStages": {
+    "common": [
+      1,
+      2,
+      3
+    ],
+    "uncommon": [
+      1,
+      2,
+      3
+    ],
+    "rare": [
+      1,
+      2,
+      2
+    ],
+    "elusive": [
+      1,
+      1,
+      1
+    ],
+    "legendary": [
+      1,
+      1,
+      1
+    ]
+  },
   "difficulty": {
     "1": {
       "attempts": 3,

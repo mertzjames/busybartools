@@ -14,6 +14,12 @@ PITY = 15  # a Rare or better is guaranteed after this many encounters without o
 # Field-journal framing: these tiers are photographed rather than caught (same mechanics, different verb).
 PHOTO_TIERS = ("elusive", "legendary")
 
+# Field notes unlock in three stages (docs/DECISIONS.md D17): the catches needed to reach stage 1, 2 and 3.
+#   1: species, range, habitat, fact 1, link   2: size, diet, fact 2   3: status, fact 3 (notes complete)
+# Rarer creatures turn up far less often, so they reveal faster; a photo tier reveals everything at once.
+NOTE_STAGES = {"common": (1, 2, 3), "uncommon": (1, 2, 3), "rare": (1, 2, 2), "elusive": (1, 1, 1),
+               "legendary": (1, 1, 1)}
+
 # Per difficulty: tries before it flees, flee chance after each miss, catch chance on a near miss.
 DIFFICULTY = {
     1: {"attempts": 3, "flee": 0.10, "near": 0.50},

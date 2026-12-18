@@ -10,7 +10,7 @@ First alpha: the tropical rainforest with 10 real species to catch.
 - **Day and night:** a living forest with drips by day and fireflies by night, and night creatures that only come out after dark by the bar's clock.
 - **Five rarities and five difficulties**, from the Cane Toad to the Jaguar and the Harpy Eagle. Elusive and Legendary creatures are photographed rather than caught.
 - **Field journal:** every species and how many you have caught or seen. It is saved on the bar.
-- **Field notes:** catching a creature unlocks its notes (scientific name, range, habitat, size, diet, conservation status, two or three facts and a short Wikipedia link). Press the main button on a journal page to step through them. Every line is sourced, and the Field Guide on GitHub has the sources and a QR code for each creature.
+- **Field notes:** each catch unlocks more about a creature: its scientific name, range, habitat, size, diet, conservation status, two or three facts and a short Wikipedia link. Common creatures complete their notes in three catches, rarer ones faster. Press the main button on a journal page to step through them. Every line is sourced, and the Field Guide on GitHub has the sources and a QR code for each creature.
 - **Encounter rate setting:** Calm, Normal or Busy.
 
 Known in this alpha:

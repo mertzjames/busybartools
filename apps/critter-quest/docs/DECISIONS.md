@@ -285,3 +285,36 @@ since the Red List site needs JavaScript.
 - A QR package for Python. The repo's Python is the standard library plus Pillow, and the encoder is about 250 lines.
 - Switching to the Hercules beetle (*Dynastes hercules*), which is better documented. Not done: it would change the
   species, its realm and its sprite. It remains an option.
+
+## D17: Field notes unlock over several catches
+
+*2026-12-18*
+
+**Decision:** D16's notes unlock in three stages instead of all at once.
+- **Stages:** 1 is the scientific name, range, habitat, fact 1 and the link. 2 adds size, diet and fact 2. 3 adds
+  the conservation status and fact 3, and the notes are complete.
+- **Catches needed** (`NOTE_STAGES` in `renderer/tuning.py`): Common and Uncommon reach stages 1, 2 and 3 at 1, 2
+  and 3 catches. Rare reaches them at 1, 2 and 2. Elusive and Legendary get everything on the first photo.
+- **On the bar:** locked notes are left out, and the last card says what the next catch reveals ("reveals its size,
+  diet and a fact"). The catch screen says "New field notes!" or "Notes complete!" and shows the fact that catch
+  unlocked. After that it shows the unlocked facts in turn.
+- **The stage is worked out from the journal's catch counts.** There is no new save data and no migration, and
+  existing journals pick up the stages they have already earned.
+- **The link card is wide:** it hides the sprite and centres "Read more at" and the link across all 72 columns.
+  The built-in `tiny` font averages about 3.7 px a character, but `w` is 5 px, so links overflowed the 44 px panel
+  and scrolled.
+
+**Why:** The owner wants each capture to teach something new, so repeat catches of common creatures still pay off.
+Players catch far fewer creatures than the bar offers: one journal had 22 catches in 4,403 encounters. A Legendary
+creature may be met only a few times a year, so the rarer tiers reveal faster.
+
+**Cost on the bar:** no extra storage, draws or requests, and about 1 KB of code. The notes text was already
+shipped (D16 added about 4 KB to `main.js`). The heap was not measured: the bar has no heap API and the local
+`jerry` has memory statistics turned off. At the planned 120 species, notes (about 385 bytes each) and sprites
+(about 290 bytes each) would take roughly 80 KB of the 128 KiB heap. The roster will need loading per biome, or
+notes read on demand, before then.
+
+**Alternatives:**
+- One note per catch, about 10 catches to complete. Rejected: few players would ever finish a common creature.
+- A separate research counter per species. Not needed: the catch count already says how far a player has got.
+- Showing locked cards as "???". Rejected: it adds presses that teach nothing. One teaser card does the job.

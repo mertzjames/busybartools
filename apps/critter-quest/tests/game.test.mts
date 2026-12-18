@@ -14,7 +14,7 @@ import { advance, grab, judgeSwipe, meterPath, resolve, setBack, startStalk, tun
 import { fresh, load, save, SAVE_KEY, type Store } from "../app/shared/save.ts";
 import { backdropPath, panel, pips, silhouette, spritePos, stalkBar } from "../app/shared/view.ts";
 import { createScreen, type ScreenIO } from "../app/shared/screen.ts";
-import { catchFact, journalCards } from "../app/shared/cards.ts";
+import { catchFact, catchLine, FULL_STAGE, journalCards, notesStage } from "../app/shared/cards.ts";
 
 const APP = new URL("../app/src/", import.meta.url);
 
@@ -371,36 +371,70 @@ test("screen: a change made while a draw is in flight is sent next", async () =>
   assert.equal(bar.held.get("eye"), JSON.stringify(el("eye", 1)));
 });
 
-test("journal cards: unseen, seen, then the full field notes once caught", () => {
-  const c = CREATURES[0];
+const byId = (id: string) => CREATURES.find((k) => k.id === id)!;
+const titles = (cards: { title: string }[]) => cards.map((k) => k.title);
+
+test("journal cards: unseen and seen creatures show no notes", () => {
+  const c = byId("glasswing-butterfly");
   const base = { caught: 0, seen: 0, photo: false, total: 3, count: CREATURES.length };
-  const unseen = journalCards(c, base);
-  assert.deepEqual(unseen, [{ title: "???", body: "not yet seen   3/" + CREATURES.length }]);
-
+  assert.deepEqual(journalCards(c, base), [{ title: "???", body: "not yet seen   3/" + CREATURES.length }]);
   const seen = journalCards(c, { ...base, seen: 2 });
-  assert.equal(seen.length, 2);
-  assert.equal(seen[0].title, c.name);
-  assert.match(seen[1].body, /^Catch it to read its field notes$/);
-  assert.match(journalCards(c, { ...base, seen: 1, photo: true })[1].body, /^Photograph it/);
-
-  const caught = journalCards(c, { ...base, seen: 4, caught: 2 });
-  assert.equal(caught[0].body, "caught x2   3/" + CREATURES.length);
-  assert.deepEqual(caught.slice(1, 7).map((k) => k.title), ["Species", "Range", "Habitat", "Size", "Diet", "Status"]);
-  assert.equal(caught[1].body, c.notes.scientific);
-  const facts = caught.filter((k) => k.title.startsWith("Fact "));
-  assert.deepEqual(facts.map((k) => k.body), c.notes.facts);
-  assert.equal(facts[0].title, "Fact 1/" + c.notes.facts.length);
-  assert.deepEqual(caught[caught.length - 1], { title: "Read more", body: c.notes.link });
-  assert.equal(caught.length, 1 + 6 + c.notes.facts.length + 1);
+  assert.deepEqual(titles(seen), [c.name, c.name]);
+  assert.equal(seen[1].body, "Catch it to read its field notes");
+  assert.equal(journalCards(c, { ...base, seen: 1, photo: true })[1].body, "Photograph it to read its field notes");
 });
 
-test("the fact after a catch changes with each catch", () => {
-  const c = CREATURES[0];
-  const n = c.notes.facts.length;
-  assert.equal(catchFact(c, 1), c.notes.facts[0]);
-  assert.equal(catchFact(c, 2), c.notes.facts[1 % n]);
-  assert.equal(catchFact(c, n + 1), c.notes.facts[0]);
-  assert.equal(catchFact(c, 0), c.notes.facts[0]);
+test("journal cards: a common creature's notes unlock over three catches", () => {
+  const c = byId("glasswing-butterfly"); // common: stages at 1, 2, 3 catches; 3 facts
+  const at = (caught: number) => journalCards(c, { caught, seen: caught, photo: false, total: 1, count: 10 });
+  assert.deepEqual(titles(at(1)), [c.name, "Species", "Range", "Habitat", "Fact 1/3", "Read more at", "Next catch"]);
+  assert.equal(at(1)[0].body, "caught x1   1/10");
+  assert.equal(at(1)[6].body, "reveals its size, diet and a fact");
+  assert.deepEqual(titles(at(2)), [c.name, "Species", "Range", "Habitat", "Size", "Diet", "Fact 1/3", "Fact 2/3",
+    "Read more at", "Next catch"]);
+  assert.equal(at(2)[9].body, "reveals its status and a fact");
+  const full = at(3);
+  assert.deepEqual(titles(full), [c.name, "Species", "Range", "Habitat", "Size", "Diet", "Status", "Fact 1/3",
+    "Fact 2/3", "Fact 3/3", "Read more at"]);
+  assert.deepEqual(titles(at(9)), titles(full));
+  assert.deepEqual(full[full.length - 1], { title: "Read more at", body: c.notes.link, wide: true });
+  assert.equal(full.filter((k) => k.wide).length, 1, "only the link card is wide");
+  assert.deepEqual(full.filter((k) => k.title.startsWith("Fact ")).map((k) => k.body), c.notes.facts);
+});
+
+test("journal cards: rarer creatures reveal faster", () => {
+  const morpho = byId("blue-morpho"); // rare: 1, 2, 2
+  assert.equal(notesStage(morpho, 1), 1);
+  assert.equal(notesStage(morpho, 2), FULL_STAGE);
+  const one = journalCards(morpho, { caught: 1, seen: 1, photo: false, total: 1, count: 10 });
+  assert.equal(one[one.length - 1].body, "reveals its size, diet, status and 2 facts");
+  const jaguar = byId("jaguar"); // legendary: everything on the first photo
+  assert.equal(notesStage(jaguar, 0), 0);
+  assert.equal(notesStage(jaguar, 1), FULL_STAGE);
+  const cards = journalCards(jaguar, { caught: 1, seen: 1, photo: true, total: 1, count: 10 });
+  assert.equal(cards[0].body.split(" ")[0], "photo");
+  assert.ok(!titles(cards).includes("Next photo"));
+  const beetle = byId("rhinoceros-beetle"); // two facts: its last stage adds only the status
+  const two = journalCards(beetle, { caught: 2, seen: 2, photo: false, total: 1, count: 10 });
+  assert.equal(two[two.length - 1].body, "reveals its status");
+});
+
+test("after a catch: what the result line says, and which fact it shows", () => {
+  const c = byId("glasswing-butterfly");
+  assert.equal(catchLine(c, 0, 1), "New in your journal");
+  assert.equal(catchLine(c, 1, 2), "New field notes!");
+  assert.equal(catchLine(c, 2, 3), "Notes complete!");
+  assert.equal(catchLine(c, 3, 4), "Logged x4");
+  assert.equal(catchFact(c, 0, 1), c.notes.facts[0]);
+  assert.equal(catchFact(c, 1, 2), c.notes.facts[1]);
+  assert.equal(catchFact(c, 2, 3), c.notes.facts[2]);
+  const later = [4, 5, 6].map((n) => catchFact(c, n - 1, n));
+  assert.deepEqual([...later].sort(), [...c.notes.facts].sort(), "once complete, the facts take turns");
+  const morpho = byId("blue-morpho");
+  assert.equal(catchLine(morpho, 1, 2), "Notes complete!");
+  assert.equal(catchFact(morpho, 1, 2), morpho.notes.facts[1], "a jump of two stages shows the first new fact");
+  const beetle = byId("rhinoceros-beetle");
+  assert.ok(beetle.notes.facts.includes(catchFact(beetle, 2, 3)), "a stage with no new fact still shows one");
 });
 
 test("every creature ships field notes and a short link", () => {

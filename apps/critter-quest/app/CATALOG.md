@@ -10,7 +10,7 @@ Your bar becomes a rainforest: drips by day, fireflies by night. Every few minut
 - **Rarity and difficulty:** five rarities, from Common to Legendary, and five difficulties. Elusive and Legendary creatures are photographed rather than caught.
 - **Day and night:** night creatures only come out after dark, by your bar's clock.
 - **Field journal:** every species and how many you have caught or seen. It is kept on your bar.
-- **Field notes:** catch a creature to unlock its notes: scientific name, where it lives, its habitat, size, diet and conservation status, plus two or three facts and a short link to read more. Every line comes from a cited source, listed in the Field Guide on GitHub with a QR code for each creature.
+- **Field notes:** every catch unlocks more about a creature: its scientific name, where it lives, its habitat, size, diet and conservation status, plus two or three facts and a short link to read more. Rarer creatures reveal theirs faster. Every line comes from a cited source, listed in the Field Guide on GitHub with a QR code for each creature.
 
 ## Settings
 

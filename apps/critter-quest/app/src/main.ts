@@ -14,10 +14,11 @@ import {
 } from "@shared/catch";
 import { dayPart, nextArrivalMs, pickCreature, type DayPart, type Rate } from "@shared/spawn";
 import { deviceStore, load, save } from "@shared/save";
-import { catchFact, journalCards } from "@shared/cards";
+import { catchFact, catchLine, journalCards } from "@shared/cards";
 import { createScreen, type ScreenIO } from "@shared/screen";
 import {
-  eye, isPhoto, nameLine, panel, pips, rect, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, type El,
+  eye, isPhoto, nameLine, panel, pips, rect, silhouette, sprite, stage, stalkBar, text, tierColor, TEXT_X, wideText,
+  type El,
 } from "@shared/view";
 import type { Creature } from "@shared/types";
 import manifest from "./appmeta/manifest.json";
@@ -279,16 +280,16 @@ function main(): void {
     enter("result");
     stalk = null;
     let line2 = "It slipped away";
+    const before = journal.caught[c.id] || 0;
     if (caught) {
-      const first = !journal.caught[c.id];
-      journal.caught[c.id] = (journal.caught[c.id] || 0) + 1;
+      journal.caught[c.id] = before + 1;
       persist();
-      line2 = first ? "New in your journal" : "Logged x" + journal.caught[c.id];
+      line2 = catchLine(c, before, before + 1);
     }
     const head = caught ? (isPhoto(c) ? "PHOTO!" : "CAUGHT!") : "IT FLED"; // short: the panel is 45 px wide
     show([stage(part, null), panel(), sprite(c), text("name", head, "small", 0, caught ? GOLD : RED),
       text("info", line2, "tiny", 10, SOFT, true)]);
-    if (caught) later(RESULT_MS, () => patch([text("info", catchFact(c, journal.caught[c.id]), "tiny", 10, SOFT, true)]));
+    if (caught) later(RESULT_MS, () => patch([text("info", catchFact(c, before, before + 1), "tiny", 10, SOFT, true)]));
     later(caught ? RESULT_MS + FACT_MS : RESULT_MS, ambient);
   }
 
@@ -316,9 +317,16 @@ function main(): void {
     const cards = journalCards(c, { caught, seen, photo: isPhoto(c), total, count: CREATURES.length });
     card = card % cards.length;
     const shown = cards[card];
+    const cover = rect("cover", 0, 0, 72, 16, "#000000FF", 2);
+    if (shown.wide) {
+      // the link card: no sprite, both lines centred across the screen, so a short link fits without scrolling
+      show([stage(part, null), cover, wideText("name", shown.title, "small", 0, "#E9F2E2FF"),
+        wideText("info", shown.body, "tiny", 10, tierColor(c.rarity))]);
+      return;
+    }
     show([
       stage(part, null),
-      rect("cover", 0, 0, 72, 16, "#000000FF", 2),
+      cover,
       sprite(c, caught ? c.xpm : silhouette(c.xpm, seen ? "#4A6A58" : "#26342C")),
       text("name", shown.title, "small", 0, caught ? "#E9F2E2FF" : SOFT, true),
       text("info", shown.body, "tiny", 10, caught ? tierColor(c.rarity) : SOFT, true),

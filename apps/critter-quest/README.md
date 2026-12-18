@@ -19,10 +19,18 @@ rather than caught. This is the vertical slice: 10 real rainforest species. The 
 
 ## Field notes and the Field Guide
 
-Catching (or photographing) a creature unlocks its field notes in the journal. Press the main button on its page to
-step through them: scientific name, range, habitat, size, diet, conservation status, two or three facts, and a short
-link to its Wikipedia article (for example `w.wiki/3jN7`) that you can type on a phone. Each catch also shows one of
-its facts, a different one each time.
+Catching (or photographing) a creature unlocks its field notes in the journal, a few at a time. Press the main
+button on its page to step through them:
+
+| Catch | Unlocks |
+|---|---|
+| 1st | scientific name, range, habitat, a fact, and a short link to its Wikipedia article (e.g. `w.wiki/3jN7`) |
+| 2nd | size, diet and a second fact |
+| 3rd | conservation status and a third fact: notes complete |
+
+Rare creatures complete their notes on the 2nd catch, and Elusive and Legendary ones on the first photo. The last
+card says what the next catch reveals. The catch screen shows the fact you just unlocked, and once the notes are
+complete, a different fact each time. Unlocking follows the catch counts the journal already keeps.
 
 Every line comes from a source. The [Field Guide](field-guide/README.md) has the same notes with their sources and a
 QR code for each creature's article. A phone-readable QR code needs at least 21 rows of pixels and the bar has 16,
