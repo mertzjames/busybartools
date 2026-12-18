@@ -28,7 +28,6 @@ class Creature:
     difficulty: int
     mechanic: str
     realm: str
-    fact: str
     sprite: Sprite
 
 
@@ -254,23 +253,23 @@ HARPY_EAGLE = art("harpy-eagle", {
 
 ROSTER: list[Creature] = [
     Creature("glasswing-butterfly", "Glasswing Butterfly", "insect", "understory", "day", "common", 1, "net",
-             "amazon", "Its clear wings make it nearly invisible.", GLASSWING),
+             "amazon", GLASSWING),
     Creature("cane-toad", "Cane Toad", "amphibian", "floor", "any", "common", 1, "stalk",
-             "amazon", "Warty glands behind its eyes ooze toxin.", CANE_TOAD),
+             "amazon", CANE_TOAD),
     Creature("red-eyed-tree-frog", "Red-eyed Tree Frog", "amphibian", "understory", "night", "uncommon", 2, "stalk",
-             "amazon", "Flashes red eyes to startle predators.", TREE_FROG),
+             "amazon", TREE_FROG),
     Creature("rhinoceros-beetle", "Rhinoceros Beetle", "insect", "floor", "any", "uncommon", 2, "net",
-             "seasia", "Can lift many times its own weight.", RHINO_BEETLE),
+             "seasia", RHINO_BEETLE),
     Creature("blue-morpho", "Blue Morpho", "insect", "understory", "day", "rare", 3, "net",
-             "amazon", "Its blue comes from light, not pigment.", BLUE_MORPHO),
+             "amazon", BLUE_MORPHO),
     Creature("emerald-tree-boa", "Emerald Tree Boa", "reptile", "canopy", "night", "rare", 3, "stalk",
-             "amazon", "Rests coiled over a branch all day.", TREE_BOA),
+             "amazon", TREE_BOA),
     Creature("ocelot", "Ocelot", "mammal", "floor", "night", "elusive", 4, "stalk",
-             "amazon", "No two ocelots share the same spots.", OCELOT),
+             "amazon", OCELOT),
     Creature("atlas-moth", "Atlas Moth", "insect", "canopy", "night", "elusive", 4, "net",
-             "seasia", "Its wingtips look like a snake's head.", ATLAS_MOTH),
+             "seasia", ATLAS_MOTH),
     Creature("jaguar", "Jaguar", "mammal", "floor", "night", "legendary", 5, "stalk",
-             "amazon", "The biggest cat in the Americas.", JAGUAR),
+             "amazon", JAGUAR),
     Creature("harpy-eagle", "Harpy Eagle", "bird", "canopy", "day", "legendary", 5, "stalk",
-             "amazon", "Its talons are as long as bear claws.", HARPY_EAGLE),
+             "amazon", HARPY_EAGLE),
 ]

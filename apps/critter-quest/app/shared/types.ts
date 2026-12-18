@@ -14,11 +14,23 @@ export interface Creature {
   rarity: string; // Rarity
   difficulty: number; // 1..5
   mechanic: string; // Mechanic
-  fact: string;
+  notes: FieldNotes;
   w: number;
   h: number;
   /** XPM2 sprite source, tone-mapped, '.' transparent. */
   xpm: string;
+}
+
+/** Sourced field notes (renderer/fieldnotes.py). The sources stay in the repo; only the text ships. */
+export interface FieldNotes {
+  scientific: string;
+  range: string;
+  habitat: string;
+  size: string;
+  diet: string;
+  status: string; // IUCN Red List category
+  facts: string[];
+  link: string; // short link without the scheme, e.g. "w.wiki/3jN7"
 }
 
 /** Random source in [0, 1). The app passes Math.random; tests pass a seeded generator. */
