@@ -392,3 +392,23 @@ release.
   request every few seconds all day. Without it, such a short hold leaves "Loading..." up until the scene ends
   (at most one scene, about 10 s).
 - Quitting the app on a 409. Rejected: the screen would stay on the Apps menu after the other app lets go.
+
+---
+
+## R17 — 0.x versions are published as GitHub pre-releases
+*2026-12-17*
+
+**Decision:** The Release workflow publishes any `0.x` version (such as `0.1.0`) with `--prerelease`. Its notes
+open with a line saying it is a pre-release. Alpha and beta releases use plain `0.x` versions, and the app's
+`CHANGELOG.md` and README say "alpha" or "beta". From `1.0.0` on, releases are published as before.
+
+**Why:** Critter Quest is the first app to ship before it's finished. Its alpha should reach people who want to try
+it without showing up as the repo's latest release, which is what the holiday apps' download links point to.
+Semantic versioning already treats `0.x` as unstable, so the version alone decides. No flag or tag suffix can be
+forgotten or mistyped.
+
+**Alternatives:**
+- A suffix such as `0.1.0-alpha.1`. Rejected: the BUSY Apps Catalog accepts only `MAJOR.MINOR.PATCH`, so the same
+  version could not be submitted there later.
+- An input or tag pattern that marks a release as a pre-release. Rejected: it's one more thing to get right at
+  release time, for no case that `0.x` doesn't cover.
