@@ -8,6 +8,7 @@ Outputs
   app/src/animations/meter-d<D>-z<V>.anim Net Swipe meters (44x5, 30 fps)
   app/shared/generated/rainforest.ts     roster (with XPM sprites), tuning, meter timing
   app/src/appmeta/icon_*.png             menu icons
+  field-guide/                           the Field Guide page, sprite SVGs and QR codes (renderer/fieldguide.py)
 
 Every .anim is decoded again and compared pixel-for-pixel. The roster is validated first (ids, sizes, lit colors,
 tier and mechanic names, ASCII text), and the build fails on any problem.
@@ -27,7 +28,9 @@ from busybar.anim import image_to_bgra, read_anim, write_anim  # noqa: E402
 from busybar.showbuild import apply_tone, encode_anim, save_icon, tone_lut, tone_rgb, ts_module  # noqa: E402
 import scenes  # noqa: E402
 import tuning  # noqa: E402
+import fieldguide  # noqa: E402
 from creatures import ROSTER, Creature  # noqa: E402
+from fieldnotes import FIELD_NOTES, notes_problems  # noqa: E402
 
 APP_ID = "io.github.mertzjames.critters"
 GAMMA = 0.8  # the collection's approved display tone curve
@@ -36,6 +39,7 @@ LUT = tone_lut(GAMMA)
 ANIM_DIR = ROOT / "app" / "src" / "animations"
 GEN = ROOT / "app" / "shared" / "generated" / "rainforest.ts"
 APPMETA = ROOT / "app" / "src" / "appmeta"
+GUIDE_DIR = ROOT / "field-guide"
 
 CATEGORIES = {"mammal", "bird", "reptile", "amphibian", "fish", "insect", "invertebrate", "plant", "fungus"}
 ACTIVE = {"day", "night", "any"}
@@ -62,9 +66,8 @@ def validate(roster: list[Creature]) -> None:
             problems.append(f"{where}: unknown active time {c.active}")
         if c.difficulty not in tuning.DIFFICULTY:
             problems.append(f"{where}: difficulty must be 1..5")
-        for text in (c.name, c.fact):
-            if not text.isascii() or not text.isprintable():
-                problems.append(f"{where}: text must be printable ASCII: {text!r}")
+        if not c.name.isascii() or not c.name.isprintable():
+            problems.append(f"{where}: text must be printable ASCII: {c.name!r}")
         if len(c.name) > NAME_MAX:
             problems.append(f"{where}: name longer than {NAME_MAX}")
         if not (0 < c.sprite.w <= 24 and 0 < c.sprite.h <= 16):
@@ -74,6 +77,11 @@ def validate(roster: list[Creature]) -> None:
         for key, rgb in c.sprite.palette.items():
             if max(tone_rgb(rgb, LUT)) < MIN_LIT:
                 problems.append(f"{where}: color {key} is too dark to light an LED")
+    problems += notes_problems([c.id for c in roster])
+    for tier in tuning.TIERS:
+        need = tuning.NOTE_STAGES.get(tier)
+        if not need or len(need) != 3 or need[0] != 1 or list(need) != sorted(need):
+            problems.append(f"NOTE_STAGES[{tier}]: three non-decreasing catch counts starting at 1")
     if problems:
         sys.exit("roster invalid:\n  " + "\n  ".join(problems))
 
@@ -117,7 +125,8 @@ def main() -> None:
 
     creatures = [{
         "id": c.id, "name": c.name, "category": c.category, "layer": c.layer, "active": c.active,
-        "rarity": c.rarity, "difficulty": c.difficulty, "mechanic": c.mechanic, "fact": c.fact,
+        "rarity": c.rarity, "difficulty": c.difficulty, "mechanic": c.mechanic,
+        "notes": FIELD_NOTES[c.id].export(),
         "w": c.sprite.w, "h": c.sprite.h, "xpm": xpm(c),
     } for c in ROSTER]
     tune = {
@@ -127,6 +136,7 @@ def main() -> None:
             tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)), LUT)) + "FF" for t, col in tuning.TIER_COLOR.items()},
         "pity": tuning.PITY,
         "photoTiers": list(tuning.PHOTO_TIERS),
+        "noteStages": {t: list(v) for t, v in tuning.NOTE_STAGES.items()},
         "difficulty": {str(d): {**v, "stalk": tuning.stalk(d)} for d, v in tuning.DIFFICULTY.items()},
         "nearPx": tuning.NEAR_PX,
         "encounterMin": {k: list(v) for k, v in tuning.ENCOUNTER_MIN.items()},
@@ -167,7 +177,8 @@ def main() -> None:
         .G.........
         G..........
     """)
-    print(f"critter-quest: {len(ROSTER)} creatures, 8 backdrops ({total // 1024} KB), "
+    guide_files = fieldguide.write(GUIDE_DIR, ROSTER)
+    print(f"critter-quest: {len(ROSTER)} creatures, {guide_files} field guide files, 8 backdrops ({total // 1024} KB), "
           f"{sum(len(m['zones']) for m in meters)} meters -> {GEN.relative_to(ROOT)}")
 
 

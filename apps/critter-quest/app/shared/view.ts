@@ -63,6 +63,11 @@ export function text(id: string, value: string, font: string, y: number, color: 
   return el;
 }
 
+/** A line centred across the whole screen (no sprite beside it). */
+export function wideText(id: string, value: string, font: string, y: number, color: string): El {
+  return { id, type: "text", text: value, font, x: 36, y, color, align: "top_mid", z_index: 3 };
+}
+
 export function nameLine(c: Creature): El {
   return text("name", c.name, "small", 0, "#E9F2E2FF", true);
 }
